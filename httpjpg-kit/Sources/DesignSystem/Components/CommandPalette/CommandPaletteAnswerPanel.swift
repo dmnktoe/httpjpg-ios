@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// The ask answer: streams in under a border beam, then settles into a quiet glass card.
 struct CommandPaletteAnswerPanel: View {
     let answer: String
     let sources: [CommandPaletteSource]
@@ -15,10 +14,10 @@ struct CommandPaletteAnswerPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isGlowing = true
 
-    // The beam keeps running this long after the last token, so a finished answer still reads as fresh.
+    // The beam lingers after the last token so a finished answer still reads as fresh.
     private static let glowLinger: Duration = .milliseconds(1600)
     private static let cursorBlink: TimeInterval = 0.5
-    // The site assistant cites its sources inline as `[n]` or `[n, m]`; those get the mono treatment of the chips below.
+    // The site assistant's inline citations: `[n]` or `[n, m]`.
     private static let citation = #/\[\d+(?:\s*,\s*\d+)*\]/#
 
     // Inline `[n]` become links on this private scheme; the panel's openURL handler turns them into a source tap.
@@ -28,7 +27,6 @@ struct CommandPaletteAnswerPanel: View {
         URL(string: "\(citationScheme)://source/\(number)")
     }
 
-    /// The source an inline citation link points at, or nil for any other URL.
     static func source(for url: URL, in sources: [CommandPaletteSource]) -> CommandPaletteSource? {
         guard url.scheme == citationScheme, let number = Int(url.lastPathComponent),
               sources.indices.contains(number - 1)
@@ -42,8 +40,7 @@ struct CommandPaletteAnswerPanel: View {
         var id: Int { number }
     }
 
-    /// Only the sources the answer cites, keeping the server's numbering so a chip matches its inline `[n]`.
-    /// The server sends every document it retrieved as context; the ones the answer never cites aren't its sources.
+    /// Keeps the server's numbering so a chip matches its inline `[n]`; context the answer never cites is dropped.
     static func citedSources(in answer: String, from sources: [CommandPaletteSource]) -> [CitedSource] {
         var cited = Set<Int>()
         for match in answer.matches(of: citation) {

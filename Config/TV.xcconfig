@@ -7,13 +7,11 @@ INFOPLIST_FILE = httpjpg-tv/Info.plist
 
 INFOPLIST_KEY_CFBundleDisplayName = httpjpg
 
-// iPhone-only keys inherited from Shared.xcconfig; tvOS has no launch
-// screen, no orientations and no indirect input.
+// Clears the iPhone-only keys inherited from Shared.xcconfig.
 INFOPLIST_KEY_UILaunchScreen_Generation =
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents =
 INFOPLIST_KEY_UISupportedInterfaceOrientations =
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad =
 
-// Icon Composer's .icon does not cover the TV, which wants a layered stack
-// and Top Shelf stills in one brand asset.
+// Icon Composer's .icon doesn't cover tvOS: it wants a layered stack plus Top Shelf stills.
 ASSETCATALOG_COMPILER_APPICON_NAME = App Icon & Top Shelf Image

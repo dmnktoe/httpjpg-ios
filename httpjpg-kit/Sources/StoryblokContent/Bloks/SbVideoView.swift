@@ -136,7 +136,7 @@ public struct SbVideoView: View {
         .contentShape(Rectangle())
     }
 
-    // AVPlayer has no intrinsic HTML-style size; nil here previously collapsed videos to zero height.
+    // AVPlayer has no intrinsic size; without a ratio a video collapsed to zero height.
     private var resolvedAspectRatio: CGFloat {
         if let cms = blok.aspectRatio { return cms }
         if let fromAsset = blok.asset?.mediaAspectRatio { return fromAsset }

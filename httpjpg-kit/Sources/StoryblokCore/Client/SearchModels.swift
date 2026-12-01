@@ -76,7 +76,7 @@ public struct SearchFeatured: Decodable, Hashable, Sendable {
 public struct SearchResponse: Decodable, Sendable {
     public let results: [SearchHit]
     public let suggestions: [String]
-    /// The normalized words the server ranked on. Older deployments omit it, so it decodes as empty.
+    /// The words the server ranked on; empty from older deployments that omit it.
     public let terms: [String]
 
     private enum CodingKeys: String, CodingKey {
