@@ -14,12 +14,12 @@ final class StatusOrderTests: XCTestCase {
             Line(id: "reddit", isLive: false, date: nil),
             Line(id: "discord", isLive: true, date: nil),
             Line(id: "psn", isLive: false, date: Date(timeIntervalSince1970: 300)),
-            Line(id: "lastfm", isLive: true, date: nil),
+            Line(id: "listenbrainz", isLive: true, date: nil),
         ]
 
         let ordered = StatusOrder.sorted(lines, isLive: \.isLive, date: \.date)
 
-        XCTAssertEqual(ordered.map(\.id), ["discord", "lastfm", "psn", "letterboxd", "reddit"])
+        XCTAssertEqual(ordered.map(\.id), ["discord", "listenbrainz", "psn", "letterboxd", "reddit"])
     }
 
     func testTiesKeepTheFooterOrder() {

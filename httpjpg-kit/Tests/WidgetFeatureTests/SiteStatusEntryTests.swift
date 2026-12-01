@@ -174,14 +174,14 @@ final class SiteStatusEntryTests: XCTestCase {
         let entry = SiteStatusEntry(
             date: .now,
             record: try decode(#"{"title": "Endtroducing.....", "artist": "DJ Shadow"}"#),
-            scrobbles: try decode(#"{"tracks": [{"title": "Teardrop", "artist": "Massive Attack"}]}"#),
+            listens: try decode(#"{"tracks": [{"title": "Teardrop", "artist": "Massive Attack"}]}"#),
             steam: try decode(#"{"profile": {}, "games": [{"appId": 10, "name": "Counter-Strike"}]}"#),
             youtube: try decode(#"{"channel": {"title": "httpjpg"}, "videos": [{"title": "Studio tour"}]}"#),
             github: try decode(#"{"profile": {}, "activity": [{"verb": "starred", "repo": "x/y"}]}"#),
             reddit: RedditKarma(username: "dmnktoe", karma: 12345)
         )
 
-        XCTAssertEqual(entry.lines.map(\.id), ["discogs", "lastfm", "steam", "youtube", "github", "reddit"])
+        XCTAssertEqual(entry.lines.map(\.id), ["discogs", "listenbrainz", "steam", "youtube", "github", "reddit"])
         XCTAssertEqual(entry.lines.last?.detail, "12.3K karma")
     }
 
@@ -190,15 +190,15 @@ final class SiteStatusEntryTests: XCTestCase {
         let entry = SiteStatusEntry(
             date: now,
             film: try decode(#"{"title": "Babystar", "watchedDate": "2026-11-24"}"#),
-            scrobbles: try decode(
-                #"{"tracks": [{"title": "Angel", "artist": "Massive Attack", "nowPlaying": true, "loved": true}]}"#
+            listens: try decode(
+                #"{"tracks": [{"title": "Angel", "artist": "Massive Attack", "nowPlaying": true}]}"#
             )
         )
 
         let line = try XCTUnwrap(entry.lines.first)
-        XCTAssertEqual(line.id, "lastfm")
+        XCTAssertEqual(line.id, "listenbrainz")
         XCTAssertEqual(line.text, "Angel")
-        XCTAssertEqual(line.detail, "Massive Attack ▶ ♥")
+        XCTAssertEqual(line.detail, "Massive Attack ▶")
         XCTAssertEqual(line.date, now)
     }
 

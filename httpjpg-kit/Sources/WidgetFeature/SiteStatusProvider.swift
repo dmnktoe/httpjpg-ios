@@ -40,7 +40,7 @@ struct SiteStatusProvider: TimelineProvider {
         async let presence = discord(api, enabled: flags.isDiscordEnabled)
         async let latestFilm = film(api, enabled: flags.isLetterboxdEnabled)
         async let latestRecord = record(api, enabled: flags.isDiscogsEnabled)
-        async let latestScrobbles = flags.isLastfmEnabled ? await api.lastfmScrobbles() : nil
+        async let latestListens = flags.isListenbrainzEnabled ? await api.listenbrainzListens() : nil
         async let latestSteam = flags.isSteamEnabled ? await api.steamStatus() : nil
         async let latestYoutube = flags.isYoutubeEnabled ? await api.youtubeStatus() : nil
         async let latestGithub = flags.isGithubEnabled ? await api.githubStatus() : nil
@@ -54,7 +54,7 @@ struct SiteStatusProvider: TimelineProvider {
             discord: presence,
             film: latestFilm,
             record: latestRecord,
-            scrobbles: latestScrobbles,
+            listens: latestListens,
             steam: latestSteam,
             youtube: latestYoutube,
             github: latestGithub,
