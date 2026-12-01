@@ -588,14 +588,13 @@ private struct FooterStatusLine<Content: View>: View {
         .font(Typography.mono(Typography.Size.xs))
         .lineLimit(1)
         .opacity(0.8)
-        // Every line is at least as tall as the tallest thumb, so a poster or a trophy
-        // no longer spreads its own line apart from the text-only ones.
+        // As tall as the tallest thumb, so every line keeps the same spacing.
         .frame(maxWidth: .infinity, minHeight: FooterLineMetrics.height)
         .padding(.horizontal, PageLayout.gutter)
     }
 }
 
 private enum FooterLineMetrics {
-    /// The letterboxd poster, the tallest thumb a line carries.
+    /// The Letterboxd poster is the tallest thumb.
     static let height: CGFloat = Spacing.s3 * 1.5
 }

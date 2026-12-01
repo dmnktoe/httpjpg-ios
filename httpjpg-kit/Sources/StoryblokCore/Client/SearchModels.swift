@@ -148,7 +148,7 @@ public enum AskStreamEvent: Sendable, Equatable {
     case sources([AskSource])
     case delta(String)
     case action(AskNavigateAction)
-    /// A failure code, and the seconds a busy model asked to wait when the site knows.
+    /// `retryAfter`: seconds a busy model asked to wait, when known.
     case error(String, retryAfter: Int? = nil)
 
     public static func parse(_ line: String) -> AskStreamEvent? {
@@ -191,7 +191,7 @@ public enum SiteAPIError: Error, Equatable, Sendable {
     case badURL
     case http(status: Int)
     case askUnavailable
-    /// The site's limiter said no; `retryAfter` is its `Retry-After` in seconds.
+    /// The site's rate limiter; `retryAfter` is its `Retry-After` in seconds.
     case rateLimited(retryAfter: Int?)
     case transport(String)
 }
