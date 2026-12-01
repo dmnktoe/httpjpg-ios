@@ -301,11 +301,11 @@ jobs:
         run: grep -n -B2 -A6 -i 'error' httpjpg-kit/test.log | tail -100 || tail -100 httpjpg-kit/test.log
 
       - name: Upload snapshots
-        if: always() && hashFiles('httpjpg-kit/Tests/DesignSystemTests/__Snapshots__/**') != ''
+        if: always() && hashFiles('httpjpg-kit/Tests/*/__Snapshots__/**') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: design-system-snapshots
-          path: httpjpg-kit/Tests/DesignSystemTests/__Snapshots__/
+          path: httpjpg-kit/Tests/*/__Snapshots__/
           retention-days: 14
 
       - name: Coverage → Codecov
@@ -360,7 +360,7 @@ jobs:
         shell: bash
         run: |
           fail=0
-          if [ -n "$(git status --porcelain -- httpjpg-kit/Tests/DesignSystemTests/__Snapshots__)" ]; then
+          if [ -n "$(git status --porcelain --untracked-files=all -- 'httpjpg-kit/Tests/*/__Snapshots__/*')" ]; then
             echo "::error::Snapshot baselines changed — download the design-system-snapshots artifact and commit them."
             fail=1
           fi
