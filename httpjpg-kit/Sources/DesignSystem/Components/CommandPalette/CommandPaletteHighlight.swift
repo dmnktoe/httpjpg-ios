@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// Marks the query inside result titles and excerpts, marker-pen style.
 public enum CommandPaletteHighlight {
     // Filler words would smear the marker across every row; spelled folded (ASCII), like the terms are.
     private static let stopWords: Set<String> = [
@@ -10,7 +9,6 @@ public enum CommandPaletteHighlight {
         "der", "die", "das", "und", "ein", "eine", "wie", "wer", "uber", "von", "mit", "ist", "sind", "fur",
     ]
 
-    /// Query words worth marking: three or more characters, folded for case and diacritics, filler dropped.
     public static func terms(in query: String) -> [String] {
         var seen = Set<String>()
         return query
@@ -19,11 +17,10 @@ public enum CommandPaletteHighlight {
             .filter { $0.count >= 3 && !stopWords.contains($0) && seen.insert($0).inserted }
     }
 
-    // Below this a term only marks a whole word, the rule the server ranks by: "app" as a prefix lights up "appearance".
+    // Shorter terms only mark whole words, as the server ranks: a prefix "app" would light up "appearance".
     private static let minPrefixLength = 4
 
-    /// Every occurrence of every term that starts a word, overlaps merged, in document order.
-    /// Mid-word hits are skipped: "app" inside "happened" marks a row the reader can't connect to the query.
+    /// Only hits that start a word: "app" inside "happened" marks a row the reader can't connect to the query.
     public static func ranges(of terms: [String], in text: String) -> [Range<String.Index>] {
         var found: [Range<String.Index>] = []
         for term in terms where !term.isEmpty {
@@ -77,7 +74,7 @@ public enum CommandPaletteHighlight {
         return "…" + String(collapsed[start...])
     }
 
-    /// The site's lime accent as a highlighter; dimmer on dark glass so the ink stays legible.
+    /// Dimmer on dark glass so the marked text stays legible.
     public static func marker(for theme: PageTheme) -> Color {
         theme.isDark
             ? Palette.accent.s500.opacity(Opacities.dimmed)

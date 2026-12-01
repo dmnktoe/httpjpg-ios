@@ -1,6 +1,5 @@
 import Foundation
 
-/// The last few things typed into search, so reopening the sheet offers them back.
 struct RecentSearches {
     static let limit = 6
 
@@ -15,7 +14,6 @@ struct RecentSearches {
         defaults.stringArray(forKey: Self.key) ?? []
     }
 
-    /// Moves `query` to the front, dropping an earlier spelling of the same thing; returns the new list.
     @discardableResult
     func remember(_ raw: String) -> [String] {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -28,7 +26,7 @@ struct RecentSearches {
         return next
     }
 
-    /// Drops one remembered query, matched the same case-insensitive way `remember` dedupes.
+    /// Case-insensitive, the way `remember` dedupes.
     @discardableResult
     func forget(_ query: String) -> [String] {
         let next = all.filter { $0.caseInsensitiveCompare(query) != .orderedSame }
