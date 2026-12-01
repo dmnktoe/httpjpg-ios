@@ -61,6 +61,14 @@ final class SearchModelsTests: XCTestCase {
             .action(AskNavigateAction(href: "/work/atlas", title: "ATLAS", kind: .work))
         )
         XCTAssertEqual(AskStreamEvent.parse(#"{"type":"error","error":"ai_busy"}"#), .error("ai_busy"))
+        XCTAssertEqual(
+            AskStreamEvent.parse(#"{"type":"error","error":"ai_busy","retryAfter":11.5}"#),
+            .error("ai_busy", retryAfter: 12)
+        )
+        XCTAssertEqual(
+            AskStreamEvent.parse(#"{"type":"error","error":"ai_busy","retryAfter":"soon"}"#),
+            .error("ai_busy")
+        )
     }
 
     func testAskActionRejectsExternalAndProtocolRelativeHrefs() {
