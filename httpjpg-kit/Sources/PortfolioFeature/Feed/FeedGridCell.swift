@@ -6,6 +6,7 @@ import Tokens
 struct FeedGridCell: View {
     let post: FeedPost
 
+    @Environment(\.pageTheme) private var theme
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.displayScale) private var displayScale
 
@@ -26,6 +27,18 @@ struct FeedGridCell: View {
                         .accessibilityHidden(true)
                 }
             }
+            .overlay(alignment: .bottomTrailing) {
+                if hasMusicMark {
+                    Text("♪")
+                        .font(Typography.mono(Typography.Size.xs))
+                        .foregroundStyle(Palette.white)
+                        .padding(.horizontal, Spacing.s1)
+                        .padding(.vertical, Spacing.s1 / 2)
+                        .background(Palette.black.opacity(0.55))
+                        .padding(Spacing.s1 * 1.5)
+                        .accessibilityHidden(true)
+                }
+            }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(post.blok.caption ?? "Post")
@@ -35,8 +48,19 @@ struct FeedGridCell: View {
     private var badge: String? {
         if post.blok.images.count > 1 { return "square.on.square.fill" }
         if post.blok.images.first?.videoURL != nil { return "play.fill" }
-        if post.blok.images.isEmpty, post.blok.music != nil { return "music.note" }
         return nil
+    }
+
+    /// Like the web grid: a small note in the corner of every tile with music,
+    /// except the bare tile, whose notes already say so.
+    private var hasMusicMark: Bool {
+        guard post.blok.music != nil else { return false }
+        return !post.blok.images.isEmpty || artwork != nil
+    }
+
+    private var artwork: String? {
+        guard let artwork = post.blok.music?.artworkURL, !artwork.isEmpty else { return nil }
+        return artwork
     }
 
     private var tileWidth: CGFloat {
@@ -61,17 +85,20 @@ struct FeedGridCell: View {
                     animated: image.image?.isGIF ?? false
                 )
             }
-        } else if let artwork = post.blok.music?.artworkURL, !artwork.isEmpty {
+        } else if let artwork {
             RemoteImage(
                 url: URL(string: ImageService.Preset.square(artwork, points: tileWidth, scale: displayScale)),
                 aspectRatio: 1,
                 contentMode: .fill
             )
         } else {
-            FeedTrackTile(
-                title: post.blok.music?.title ?? post.blok.music?.headerText ?? "untitled",
-                artist: post.blok.music?.artist ?? post.blok.music?.footerText
-            )
+            // The web's bare track tile: notes on the inverted page colours.
+            theme.foreground
+                .overlay {
+                    Text("♪ ♫ ♪")
+                        .font(Typography.mono(Typography.Size.sm))
+                        .foregroundStyle(theme.background)
+                }
         }
     }
 }
