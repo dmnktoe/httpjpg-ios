@@ -207,9 +207,11 @@ final class ComposerModel {
                 pixelSize: image.isVideo ? image.preview.size : file.pixelSize
             )
             try await api.upload(file.data, filename: filename, contentType: file.contentType, to: signed)
-            uploaded.append(
-                FeedPublishRequest.Image(assetId: signed.id, fit: image.mode == .fit ? .contain : .cover)
-            )
+            guard let named = FeedPublishRequest.Image(upload: signed, fit: image.mode == .fit ? .contain : .cover)
+            else {
+                throw FeedPublishError.transport("Could not read the site's answer.")
+            }
+            uploaded.append(named)
             phase = .uploading(done: offset + 1, total: images.count)
         }
 
@@ -237,7 +239,10 @@ final class ComposerModel {
                 contentType: Self.audioContentType(for: audioFile.filename),
                 to: signed
             )
-            music = FeedPublishRequest.Music(source: .mp3, assetId: signed.id, title: title, artist: artist)
+            guard let assetId = signed.id else {
+                throw FeedPublishError.transport("Could not read the site's answer.")
+            }
+            music = FeedPublishRequest.Music(source: .mp3, assetId: assetId, title: title, artist: artist)
         } else if let source = Self.musicSource(for: musicLink) {
             music = FeedPublishRequest.Music(
                 source: source,

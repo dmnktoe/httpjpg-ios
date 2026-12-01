@@ -131,5 +131,35 @@ final class FeedPublishAPITests: XCTestCase {
         XCTAssertEqual(upload.id, 7)
         XCTAssertEqual(upload.uploadURL.absoluteString, "https://s3.test/bucket")
         XCTAssertEqual(upload.fields, ["key": "f/42/a.jpg"])
+        XCTAssertFalse(upload.isBucketUpload)
+        XCTAssertEqual(FeedPublishRequest.Image(upload: upload, fit: .cover), FeedPublishRequest.Image(assetId: 7, fit: .cover))
+    }
+
+    func testAVideoForTheBucketDecodesAsAPutNamedByItsURL() throws {
+        let upload = try JSONDecoder().decode(
+            FeedPublishAPI.SignedUpload.self,
+            from: Data(
+                #"{"uploadUrl":"https://acc.r2.cloudflarestorage.com/media/feed/a.mp4?X-Amz-Signature=s","method":"PUT","headers":{"Content-Type":"video/mp4"},"url":"https://cdn.test/feed/a.mp4"}"#
+                    .utf8
+            )
+        )
+
+        XCTAssertNil(upload.id)
+        XCTAssertTrue(upload.isBucketUpload)
+        XCTAssertEqual(upload.headers, ["Content-Type": "video/mp4"])
+        let image = try XCTUnwrap(FeedPublishRequest.Image(upload: upload, fit: .contain))
+        XCTAssertEqual(image.url?.absoluteString, "https://cdn.test/feed/a.mp4")
+        XCTAssertNil(image.assetId)
+
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(image)) as? [String: Any]
+        XCTAssertEqual(encoded?["url"] as? String, "https://cdn.test/feed/a.mp4")
+        XCTAssertNil(encoded?["assetId"])
+        XCTAssertEqual(encoded?["fit"] as? String, "contain")
+    }
+
+    func testAnUploadAnswerWithoutAnIdOrABucketURLNamesNothing() {
+        let upload = FeedPublishAPI.SignedUpload(id: nil, uploadURL: URL(string: "https://s3.test")!)
+
+        XCTAssertNil(FeedPublishRequest.Image(upload: upload, fit: .cover))
     }
 }
