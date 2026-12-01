@@ -27,6 +27,18 @@ struct FeedGridCell: View {
                         .accessibilityHidden(true)
                 }
             }
+            .overlay(alignment: .bottomTrailing) {
+                if hasMusicMark {
+                    Text("♪")
+                        .font(Typography.mono(Typography.Size.xs))
+                        .foregroundStyle(Palette.white)
+                        .padding(.horizontal, Spacing.s1)
+                        .padding(.vertical, Spacing.s1 / 2)
+                        .background(Palette.black.opacity(0.55))
+                        .padding(Spacing.s1 * 1.5)
+                        .accessibilityHidden(true)
+                }
+            }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(post.blok.caption ?? "Post")
@@ -34,29 +46,58 @@ struct FeedGridCell: View {
     }
 
     private var badge: String? {
-        post.blok.images.count > 1 ? "square.on.square.fill" : nil
+        if post.blok.images.count > 1 { return "square.on.square.fill" }
+        if post.blok.images.first?.videoURL != nil { return "play.fill" }
+        return nil
+    }
+
+    /// Like the web grid: a small note in the corner of every tile with music,
+    /// except the bare tile, whose notes already say so.
+    private var hasMusicMark: Bool {
+        guard post.blok.music != nil else { return false }
+        return !post.blok.images.isEmpty || artwork != nil
+    }
+
+    private var artwork: String? {
+        guard let artwork = post.blok.music?.artworkURL, !artwork.isEmpty else { return nil }
+        return artwork
+    }
+
+    private var tileWidth: CGFloat {
+        viewportWidth / Self.columns
     }
 
     @ViewBuilder
     private var cover: some View {
-        if let image = post.blok.images.first, image.videoURL == nil {
+        if let image = post.blok.images.first {
+            if let videoURL = image.videoURL {
+                LoopingVideoPlayer(url: videoURL, aspectRatio: 1, fills: true)
+            } else {
+                RemoteImage(
+                    url: URL(string: ImageService.Preset.width(
+                        image.filename,
+                        tileWidth,
+                        scale: displayScale,
+                        focus: image.image?.focus ?? ""
+                    )),
+                    aspectRatio: 1,
+                    contentMode: .fill,
+                    animated: image.image?.isGIF ?? false
+                )
+            }
+        } else if let artwork {
             RemoteImage(
-                url: URL(string: ImageService.Preset.width(
-                    image.filename,
-                    viewportWidth / Self.columns,
-                    scale: displayScale,
-                    focus: image.image?.focus ?? ""
-                )),
+                url: URL(string: ImageService.Preset.square(artwork, points: tileWidth, scale: displayScale)),
                 aspectRatio: 1,
-                contentMode: .fill,
-                animated: image.image?.isGIF ?? false
+                contentMode: .fill
             )
         } else {
-            theme.border
+            // The web's bare track tile: notes on the inverted page colours.
+            theme.foreground
                 .overlay {
-                    Text(post.blok.images.isEmpty ? "♪" : "▶")
-                        .font(Typography.mono(Typography.Size.xl))
-                        .foregroundStyle(theme.foreground)
+                    Text("♪ ♫ ♪")
+                        .font(Typography.mono(Typography.Size.sm))
+                        .foregroundStyle(theme.background)
                 }
         }
     }
