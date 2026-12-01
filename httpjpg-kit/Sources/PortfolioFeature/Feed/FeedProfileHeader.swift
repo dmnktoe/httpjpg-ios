@@ -10,12 +10,10 @@ struct FeedProfileHeader: View {
 
     @Environment(\.pageTheme) private var theme
 
-    private static let wordmarkSize: CGFloat = 72
     private static let avatarSize: CGFloat = 76
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s6) {
-            wordmark
             if let name {
                 profile(name: name)
             }
@@ -30,18 +28,6 @@ struct FeedProfileHeader: View {
         }
     }
 
-    private var wordmark: some View {
-        Text("httpGR\(Text("▲").foregroundStyle(Palette.primary.s500))M")
-            .font(Typography.headline(Self.wordmarkSize))
-            .tracking(Self.wordmarkSize * -0.06)
-            .foregroundStyle(theme.foreground)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .padding(.horizontal, PageLayout.gutter)
-            .accessibilityLabel("httpgram, the feed")
-            .accessibilityAddTraits(.isHeader)
-    }
-
     private func profile(name: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s3) {
             HStack(spacing: Spacing.s4) {
@@ -51,6 +37,9 @@ struct FeedProfileHeader: View {
                     stat("∞", label: "followers")
                     stat("0", label: "following")
                 }
+                .padding(.vertical, Spacing.s2)
+                // The web's glossy counters, as the system's own glass.
+                .liquidGlass(in: RoundedRectangle(cornerRadius: Radii.xl, style: .continuous))
             }
             VStack(alignment: .leading, spacing: Spacing.s1) {
                 Text(name)
