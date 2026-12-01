@@ -38,7 +38,6 @@ struct FeedProfileHeader: View {
                     stat("0", label: "following")
                 }
                 .padding(.vertical, Spacing.s2)
-                // The web's glossy counters, as the system's own glass.
                 .liquidGlass(in: RoundedRectangle(cornerRadius: Radii.xl, style: .continuous))
             }
             VStack(alignment: .leading, spacing: Spacing.s1) {

@@ -2,9 +2,7 @@ import CoreGraphics
 import Foundation
 
 public actor FeedPublishAPI {
-    /// Either a Storyblok upload (a form POST, named by its asset `id` afterwards) or, for a
-    /// video, a PUT into the site's own bucket, named by the `url` it is served from: Storyblok
-    /// stores videos only once its space has a credit card on file.
+    /// A Storyblok form POST, or for a video a PUT into the site's bucket (Storyblok wants a card).
     public struct SignedUpload: Decodable, Equatable, Sendable {
         public let id: Int?
         public let uploadURL: URL
@@ -39,7 +37,6 @@ public actor FeedPublishAPI {
             url = try container.decodeIfPresent(URL.self, forKey: .url)
         }
 
-        /// A PUT straight into the bucket rather than Storyblok's form POST.
         public var isBucketUpload: Bool {
             method?.uppercased() == "PUT"
         }

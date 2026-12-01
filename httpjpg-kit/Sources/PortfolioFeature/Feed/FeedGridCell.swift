@@ -51,8 +51,7 @@ struct FeedGridCell: View {
         return nil
     }
 
-    /// Like the web grid: a small note in the corner of every tile with music,
-    /// except the bare tile, whose notes already say so.
+    /// The bare tile's notes already say it is music.
     private var hasMusicMark: Bool {
         guard post.blok.music != nil else { return false }
         return !post.blok.images.isEmpty || artwork != nil
@@ -92,7 +91,6 @@ struct FeedGridCell: View {
                 contentMode: .fill
             )
         } else {
-            // The web's bare track tile: notes on the inverted page colours.
             theme.foreground
                 .overlay {
                     Text("♪ ♫ ♪")

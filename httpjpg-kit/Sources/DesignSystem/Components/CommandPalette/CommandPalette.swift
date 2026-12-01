@@ -80,8 +80,7 @@ public struct CommandPalette: View {
     private var resultsScroll: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                // Eager on purpose: a lazy stack left blank when a long answer gave way to a short
-                // one under a scroll offset past the new end, and the panel never came back.
+                // Eager: a lazy stack went blank when a shorter answer replaced a longer one.
                 VStack(alignment: .leading, spacing: Spacing.s5) {
                     if showsAnswerPanel {
                         answerPanel
@@ -100,8 +99,7 @@ public struct CommandPalette: View {
                 .padding(.horizontal, Spacing.s4)
                 .padding(.top, Spacing.s4)
                 .padding(.bottom, Spacing.s8)
-                // The anchor sits on the padded stack, so a new answer lands with the top padding
-                // between it and the header instead of flush under it.
+                // Anchored on the padded stack, so a new answer keeps its top padding.
                 .id(Self.topAnchor)
             }
             .scrollIndicators(.hidden)

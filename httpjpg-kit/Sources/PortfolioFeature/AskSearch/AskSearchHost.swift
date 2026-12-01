@@ -87,7 +87,7 @@ struct AskSearchHost: View {
     private var queryBinding: Binding<String> {
         Binding(
             get: { model.query },
-            // The field writes its text back on focus and submit too; only a real edit may reset an answer.
+            // The field also writes back on focus and submit; only a real edit resets the answer.
             set: { next in
                 guard next != model.query else { return }
                 model.setQuery(next)
