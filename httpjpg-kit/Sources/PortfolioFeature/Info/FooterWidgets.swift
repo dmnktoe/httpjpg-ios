@@ -59,7 +59,7 @@ struct FooterWidgets: View {
         if let film = model.film { lines.append(.film(film)) }
         if let record = model.record { lines.append(.record(record)) }
         if let scrobbles = model.scrobbles, let track = scrobbles.latest {
-            lines.append(.scrobble(track, total: scrobbles.compactTotal))
+            lines.append(.scrobble(track, label: scrobbles.label, counts: scrobbles.counts))
         }
         if let steam = model.steam, let line = steam.line {
             lines.append(.steam(steam, line))
@@ -85,7 +85,7 @@ struct FooterWidgets: View {
         case .discord(let presence): DiscordLine(presence: presence)
         case .film(let film): LetterboxdLine(film: film)
         case .record(let record): DiscogsLine(record: record)
-        case .scrobble(let track, let total): LastfmLine(track: track, total: total)
+        case .scrobble(let track, let label, let counts): LastfmLine(track: track, label: label, counts: counts)
         case .steam(let steam, let line): SteamLine(steam: steam, line: line)
         case .youtube(let channel, let video): YoutubeLine(channel: channel, video: video)
         case .github(let avatar, let activity): GithubLine(avatar: avatar, activity: activity)
@@ -102,7 +102,7 @@ struct FooterWidgets: View {
             flags.isDiscordEnabled ? "discord:" : nil,
             flags.isLetterboxdEnabled ? "letterboxd:" : nil,
             flags.isDiscogsEnabled ? "discogs:" : nil,
-            flags.isLastfmEnabled ? "last.fm:" : nil,
+            flags.isLastfmEnabled ? (flags.isListenbrainz ? "listenbrainz:" : "last.fm:") : nil,
             flags.isSteamEnabled ? "steam:" : nil,
             flags.isYoutubeEnabled ? "youtube:" : nil,
             flags.isGithubEnabled ? "github:" : nil,
@@ -219,10 +219,11 @@ private struct DiscogsLine: View {
 
 private struct LastfmLine: View {
     let track: LastfmScrobbles.Track
-    let total: String?
+    let label: String
+    let counts: String?
 
     var body: some View {
-        FooterStatusLine(label: "last.fm:") {
+        FooterStatusLine(label: "\(label):") {
             if let image = track.image.flatMap(UIImage.init(data:)) {
                 PixelThumb(image: image, clip: .rect(cornerRadius: Radii.sm))
             } else {
@@ -245,11 +246,10 @@ private struct LastfmLine: View {
                     .foregroundStyle(Palette.accent.s500)
                     .accessibilityLabel("loved")
             }
-            if let total {
+            if let counts {
                 Text("·").opacity(Opacities.subtle)
-                Text(total)
+                Text(counts)
                     .opacity(Opacities.subtle)
-                    .accessibilityLabel("\(total) scrobbles")
             }
         }
     }

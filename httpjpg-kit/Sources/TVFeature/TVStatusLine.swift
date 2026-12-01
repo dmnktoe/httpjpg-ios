@@ -40,11 +40,12 @@ struct TVStatusLine: Identifiable, Hashable {
         if let record, !record.title.isEmpty {
             lines.append(TVStatusLine(id: "discogs", text: "discogs: " + record.credit, date: record.addedAt))
         }
-        if let track = scrobbles?.latest {
-            let detail = [track.title, track.artist, track.isNowPlaying ? "▶" : nil].compactMap { $0 }
+        if let scrobbles, let track = scrobbles.latest {
+            let detail = [track.title, track.artist, track.isNowPlaying ? "▶" : nil, scrobbles.counts]
+                .compactMap { $0 }
             lines.append(TVStatusLine(
                 id: "lastfm",
-                text: "last.fm: " + detail.joined(separator: " · "),
+                text: "\(scrobbles.label): " + detail.joined(separator: " · "),
                 isLive: track.isNowPlaying,
                 date: track.scrobbledAt
             ))

@@ -147,6 +147,8 @@ public struct WidgetFlags: Decodable, Sendable {
     public let isXEnabled: Bool
     public let isSchalkeEnabled: Bool
     public let isLastfmEnabled: Bool
+    /// The scrobble line reads ListenBrainz instead of Last.fm.
+    public let isListenbrainz: Bool
     public let isSteamEnabled: Bool
     public let isYoutubeEnabled: Bool
     public let isGithubEnabled: Bool
@@ -161,6 +163,7 @@ public struct WidgetFlags: Decodable, Sendable {
         case xEnabled = "x_enabled"
         case schalkeEnabled = "schalke_enabled"
         case lastfmEnabled = "lastfm_enabled"
+        case listenbrainzUsername = "listenbrainz_username"
         case steamEnabled = "steam_enabled"
         case youtubeEnabled = "youtube_enabled"
         case githubEnabled = "github_enabled"
@@ -179,6 +182,7 @@ public struct WidgetFlags: Decodable, Sendable {
         isXEnabled = container.cmsBool(forKey: .xEnabled)
         isSchalkeEnabled = container.cmsBool(forKey: .schalkeEnabled)
         isLastfmEnabled = container.cmsBool(forKey: .lastfmEnabled)
+        isListenbrainz = !(container.cmsString(forKey: .listenbrainzUsername) ?? "").isEmpty
         isSteamEnabled = container.cmsBool(forKey: .steamEnabled)
         isYoutubeEnabled = container.cmsBool(forKey: .youtubeEnabled)
         isGithubEnabled = container.cmsBool(forKey: .githubEnabled)
@@ -199,6 +203,7 @@ public struct WidgetFlags: Decodable, Sendable {
         isXEnabled: Bool = false,
         isSchalkeEnabled: Bool = false,
         isLastfmEnabled: Bool = false,
+        isListenbrainz: Bool = false,
         isSteamEnabled: Bool = false,
         isYoutubeEnabled: Bool = false,
         isGithubEnabled: Bool = false,
@@ -212,6 +217,7 @@ public struct WidgetFlags: Decodable, Sendable {
         self.isXEnabled = isXEnabled
         self.isSchalkeEnabled = isSchalkeEnabled
         self.isLastfmEnabled = isLastfmEnabled
+        self.isListenbrainz = isListenbrainz
         self.isSteamEnabled = isSteamEnabled
         self.isYoutubeEnabled = isYoutubeEnabled
         self.isGithubEnabled = isGithubEnabled

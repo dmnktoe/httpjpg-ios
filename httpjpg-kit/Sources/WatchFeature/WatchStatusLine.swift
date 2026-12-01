@@ -50,10 +50,10 @@ struct WatchStatusLine: Identifiable {
                 date: record.addedAt
             ))
         }
-        if let track = sources.scrobbles?.latest {
+        if let scrobbles = sources.scrobbles, let track = scrobbles.latest {
             let marks = [track.isNowPlaying ? "▶" : nil, track.isLoved ? "♥" : nil].compactMap { $0 }
             lines.append(WatchStatusLine(
-                id: "lastfm", label: "last.fm", image: track.image,
+                id: "lastfm", label: scrobbles.label, image: track.image,
                 text: track.title, detail: ([track.artist] + marks).joined(separator: " "),
                 isLive: track.isNowPlaying, date: track.scrobbledAt
             ))

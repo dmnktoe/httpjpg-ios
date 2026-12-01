@@ -115,7 +115,7 @@ struct SiteStatusLine: Identifiable {
         let marks = [track.isNowPlaying ? "▶" : nil, track.isLoved ? "♥" : nil].compactMap { $0 }
         self.init(
             id: "lastfm",
-            label: "last.fm:",
+            label: "\(scrobbles.label):",
             badge: "♫",
             leadingImage: track.image,
             text: track.title,
