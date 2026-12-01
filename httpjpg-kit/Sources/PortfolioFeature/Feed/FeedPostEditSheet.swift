@@ -74,6 +74,7 @@ struct FeedPostEditSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("edit post")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(theme.colorScheme, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: cancel) {

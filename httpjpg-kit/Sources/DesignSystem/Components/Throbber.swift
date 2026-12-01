@@ -85,9 +85,17 @@ public struct Throbber: View {
               let strip = UIImage(contentsOfFile: url.path)?.cgImage
         else { return [] }
         let side = strip.width / frameCount
+        let size = CGSize(width: side, height: strip.height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        // A cropped CGImage still points into the strip, and Core Animation's renderInContext faults on it (SIGBUS),
+        // so each frame gets a bitmap of its own.
         return (0 ..< frameCount).compactMap { index in
-            strip.cropping(to: CGRect(x: index * side, y: 0, width: side, height: strip.height))
-                .map { UIImage(cgImage: $0) }
+            strip.cropping(to: CGRect(x: index * side, y: 0, width: side, height: strip.height)).map { cropped in
+                renderer.image { _ in UIImage(cgImage: cropped).draw(in: CGRect(origin: .zero, size: size)) }
+            }
         }
     }()
 
