@@ -2,15 +2,52 @@ import CoreGraphics
 import Foundation
 
 public actor FeedPublishAPI {
+    /// Either a Storyblok upload (a form POST, named by its asset `id` afterwards) or, for a
+    /// video, a PUT into the site's own bucket, named by the `url` it is served from: Storyblok
+    /// stores videos only once its space has a credit card on file.
     public struct SignedUpload: Decodable, Equatable, Sendable {
-        public let id: Int
+        public let id: Int?
         public let uploadURL: URL
         public let fields: [String: String]
+        public let method: String?
+        public let headers: [String: String]
+        public let url: URL?
+
+        public init(
+            id: Int?,
+            uploadURL: URL,
+            fields: [String: String] = [:],
+            method: String? = nil,
+            headers: [String: String] = [:],
+            url: URL? = nil
+        ) {
+            self.id = id
+            self.uploadURL = uploadURL
+            self.fields = fields
+            self.method = method
+            self.headers = headers
+            self.url = url
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            id = try container.decodeIfPresent(Int.self, forKey: .id)
+            uploadURL = try container.decode(URL.self, forKey: .uploadURL)
+            fields = try container.decodeIfPresent([String: String].self, forKey: .fields) ?? [:]
+            method = try container.decodeIfPresent(String.self, forKey: .method)
+            headers = try container.decodeIfPresent([String: String].self, forKey: .headers) ?? [:]
+            url = try container.decodeIfPresent(URL.self, forKey: .url)
+        }
+
+        /// A PUT straight into the bucket rather than Storyblok's form POST.
+        public var isBucketUpload: Bool {
+            method?.uppercased() == "PUT"
+        }
 
         private enum CodingKeys: String, CodingKey {
             case id
             case uploadURL = "uploadUrl"
-            case fields
+            case fields, method, headers, url
         }
     }
 
@@ -60,18 +97,28 @@ public actor FeedPublishAPI {
     }
 
     public func upload(_ file: Data, filename: String, contentType: String, to signed: SignedUpload) async throws {
-        let boundary = "httpjpg-\(UUID().uuidString)"
         var request = URLRequest(url: signed.uploadURL)
-        request.httpMethod = "POST"
         request.timeoutInterval = 120
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let body = Self.multipartBody(
-            fields: signed.fields,
-            file: file,
-            filename: filename,
-            contentType: contentType,
-            boundary: boundary
-        )
+        let body: Data
+        if signed.isBucketUpload {
+            request.httpMethod = "PUT"
+            request.setValue(signed.headers["Content-Type"] ?? contentType, forHTTPHeaderField: "Content-Type")
+            for (name, value) in signed.headers where name != "Content-Type" {
+                request.setValue(value, forHTTPHeaderField: name)
+            }
+            body = file
+        } else {
+            let boundary = "httpjpg-\(UUID().uuidString)"
+            request.httpMethod = "POST"
+            request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+            body = Self.multipartBody(
+                fields: signed.fields,
+                file: file,
+                filename: filename,
+                contentType: contentType,
+                boundary: boundary
+            )
+        }
 
         let response: URLResponse
         do {

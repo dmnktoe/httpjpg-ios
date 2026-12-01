@@ -1,8 +1,10 @@
 import Foundation
 
 public struct FeedPublishRequest: Encodable, Equatable, Sendable {
+    /// A picture or video: a Storyblok upload by its `assetId`, or a video in the site's bucket by its `url`.
     public struct Image: Encodable, Equatable, Sendable {
-        public var assetId: Int
+        public var assetId: Int?
+        public var url: URL?
         public var fit: PostImageBlok.Fit
         public var alt: String?
 
@@ -12,13 +14,31 @@ public struct FeedPublishRequest: Encodable, Equatable, Sendable {
             self.alt = alt
         }
 
+        public init(url: URL, fit: PostImageBlok.Fit, alt: String? = nil) {
+            self.url = url
+            self.fit = fit
+            self.alt = alt
+        }
+
+        /// How the post names a finished upload, or nil when the answer named neither.
+        public init?(upload: FeedPublishAPI.SignedUpload, fit: PostImageBlok.Fit, alt: String? = nil) {
+            if upload.isBucketUpload, let url = upload.url {
+                self.init(url: url, fit: fit, alt: alt)
+            } else if let id = upload.id {
+                self.init(assetId: id, fit: fit, alt: alt)
+            } else {
+                return nil
+            }
+        }
+
         private enum CodingKeys: String, CodingKey {
-            case assetId, fit, alt
+            case assetId, url, fit, alt
         }
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(assetId, forKey: .assetId)
+            try container.encodeIfPresent(assetId, forKey: .assetId)
+            try container.encodeIfPresent(url?.absoluteString, forKey: .url)
             try container.encode(fit.rawValue, forKey: .fit)
             try container.encodeIfPresent(alt, forKey: .alt)
         }
