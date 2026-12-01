@@ -118,6 +118,12 @@ public actor SiteAPI {
         if http.statusCode == 503 {
             throw SiteAPIError.askUnavailable
         }
+        if http.statusCode == 429 {
+            let retryAfter = http.value(forHTTPHeaderField: "Retry-After")
+                .flatMap(Double.init)
+                .map { Int($0.rounded(.up)) }
+            throw SiteAPIError.rateLimited(retryAfter: retryAfter)
+        }
         guard (200 ..< 300).contains(http.statusCode) else {
             throw SiteAPIError.http(status: http.statusCode)
         }

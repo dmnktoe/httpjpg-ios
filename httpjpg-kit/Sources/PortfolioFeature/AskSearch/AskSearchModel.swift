@@ -135,10 +135,10 @@ final class AskSearchModel {
                             title: next.title,
                             kind: next.kind == .work ? .work : .page
                         )
-                    case .error(let code):
+                    case .error(let code, let retryAfter):
                         status = .error
                         errorMessage = code == "ai_busy"
-                            ? "The model is busy. Try again in a moment."
+                            ? "The model is busy. Try again \(Self.waitHint(retryAfter, fallback: "in a moment"))."
                             : "The answer failed. Try the search results instead."
                         Telemetry.signal("ask.error", parameters: ["reason": code])
                         return
@@ -155,6 +155,11 @@ final class AskSearchModel {
                 )
             } catch is CancellationError {
                 return
+            } catch SiteAPIError.rateLimited(let retryAfter) {
+                guard !Task.isCancelled else { return }
+                status = .error
+                errorMessage = "Too many requests from here. Try again \(Self.waitHint(retryAfter, fallback: "in a minute"))."
+                Telemetry.signal("ask.error", parameters: ["reason": "rate_limited"])
             } catch SiteAPIError.askUnavailable {
                 guard !Task.isCancelled else { return }
                 isAskAvailable = false
@@ -169,6 +174,12 @@ final class AskSearchModel {
                 Telemetry.signal("ask.error", parameters: ["reason": "network"])
             }
         }
+    }
+
+    /// "in 12 s" for a known wait, the fallback without one.
+    static func waitHint(_ seconds: Int?, fallback: String) -> String {
+        guard let seconds, seconds > 0 else { return fallback }
+        return "in \(seconds) s"
     }
 
     func destination(for href: String, title: String) -> SearchDestination? {

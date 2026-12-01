@@ -148,7 +148,8 @@ public enum AskStreamEvent: Sendable, Equatable {
     case sources([AskSource])
     case delta(String)
     case action(AskNavigateAction)
-    case error(String)
+    /// A failure code, and the seconds a busy model asked to wait when the site knows.
+    case error(String, retryAfter: Int? = nil)
 
     public static func parse(_ line: String) -> AskStreamEvent? {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -178,7 +179,8 @@ public enum AskStreamEvent: Sendable, Equatable {
             return .action(action)
         case "error":
             let message = object["error"] as? String ?? "ai_failed"
-            return .error(message)
+            let retryAfter = (object["retryAfter"] as? NSNumber).map { Int($0.doubleValue.rounded(.up)) }
+            return .error(message, retryAfter: retryAfter)
         default:
             return nil
         }
@@ -189,6 +191,8 @@ public enum SiteAPIError: Error, Equatable, Sendable {
     case badURL
     case http(status: Int)
     case askUnavailable
+    /// The site's limiter said no; `retryAfter` is its `Retry-After` in seconds.
+    case rateLimited(retryAfter: Int?)
     case transport(String)
 }
 
