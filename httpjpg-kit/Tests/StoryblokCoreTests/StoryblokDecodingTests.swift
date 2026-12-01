@@ -718,7 +718,7 @@ final class StoryblokDecodingTests: XCTestCase {
         XCTAssertFalse(config.widgets.isDiscogsEnabled)
         XCTAssertFalse(config.widgets.isXEnabled)
         XCTAssertFalse(config.widgets.isSchalkeEnabled)
-        XCTAssertFalse(config.widgets.isLastfmEnabled)
+        XCTAssertFalse(config.widgets.isListenbrainzEnabled)
         XCTAssertFalse(config.widgets.isSteamEnabled)
         XCTAssertFalse(config.widgets.isYoutubeEnabled)
         XCTAssertFalse(config.widgets.isGithubEnabled)
@@ -731,11 +731,10 @@ final class StoryblokDecodingTests: XCTestCase {
         {"discord_enabled":false,"letterboxd_enabled":"false",
          "psn_trophy_enabled":true,"discogs_enabled":"1","x_enabled":"true",
          "schalke_enabled":"true","ask_enabled":"true",
-         "lastfm_enabled":true,"listenbrainz_username":"dmnktoe",
+         "listenbrainz_enabled":true,
          "steam_enabled":"true","youtube_enabled":"1","github_enabled":"false"}
         """)
-        XCTAssertTrue(config.widgets.isLastfmEnabled)
-        XCTAssertTrue(config.widgets.isListenbrainz)
+        XCTAssertTrue(config.widgets.isListenbrainzEnabled)
         XCTAssertTrue(config.widgets.isSteamEnabled)
         XCTAssertTrue(config.widgets.isYoutubeEnabled)
         XCTAssertFalse(config.widgets.isGithubEnabled)
@@ -750,7 +749,6 @@ final class StoryblokDecodingTests: XCTestCase {
 
     func testRedditKarmaIsTypedIntoTheConfigStory() throws {
         let config = try decode(SiteConfig.self, #"{"reddit_enabled":true,"reddit_username":"dmnktoe","reddit_karma":"12345"}"#)
-        XCTAssertFalse(config.widgets.isListenbrainz)
         let reddit = try XCTUnwrap(config.widgets.reddit)
 
         XCTAssertEqual(reddit.handle, "u/dmnktoe")
@@ -808,46 +806,43 @@ final class StoryblokDecodingTests: XCTestCase {
         XCTAssertNil(PixelImage.data(fromDataURI: nil))
     }
 
-    func testLastfmScrobblesReadTheLatestTrackAndTheTotal() throws {
-        let scrobbles = try decode(LastfmScrobbles.self, """
-        {"tracks":[{"title":"Angel","artist":"Massive Attack","url":"https://www.last.fm/x","image":"data:image/png;base64,Y292ZXI=",
-                    "nowPlaying":true,"loved":"1","scrobbledAt":null},
-                   {"title":"Teardrop","artist":"Massive Attack","scrobbledAt":"2026-11-24T16:00:00.000Z"}],
+    func testListenbrainzListensReadTheLatestTrackAndTheTotal() throws {
+        let listens = try decode(ListenbrainzListens.self, """
+        {"tracks":[{"title":"Angel","artist":"Massive Attack","url":"https://musicbrainz.org/recording/x","image":"data:image/png;base64,Y292ZXI=",
+                    "nowPlaying":true,"listenedAt":null},
+                   {"title":"Teardrop","artist":"Massive Attack","listenedAt":"2026-11-24T16:00:00.000Z"}],
          "total":"48213"}
         """)
-        let latest = try XCTUnwrap(scrobbles.latest)
+        let latest = try XCTUnwrap(listens.latest)
 
         XCTAssertEqual(latest.title, "Angel")
         XCTAssertTrue(latest.isNowPlaying)
-        XCTAssertTrue(latest.isLoved)
         XCTAssertEqual(latest.image, Data("cover".utf8))
-        XCTAssertNil(latest.scrobbledAt)
-        XCTAssertEqual(scrobbles.tracks[1].scrobbledAt, Date(timeIntervalSince1970: 1_795_536_000))
-        XCTAssertEqual(scrobbles.compactTotal, "48.2K")
+        XCTAssertNil(latest.listenedAt)
+        XCTAssertEqual(listens.tracks[1].listenedAt, Date(timeIntervalSince1970: 1_795_536_000))
+        XCTAssertEqual(listens.compactTotal, "48.2K")
     }
 
-    func testScrobblesFromListenBrainzNameTheirSourceAndThePlays() throws {
-        let scrobbles = try decode(LastfmScrobbles.self, """
-        {"tracks":[{"title":"Teardrop","artist":"Massive Attack"}],"total":48213,"playCount":"12","source":"listenbrainz"}
+    func testListenbrainzCountsShowThePlaysThenTheTotal() throws {
+        let listens = try decode(ListenbrainzListens.self, """
+        {"tracks":[{"title":"Teardrop","artist":"Massive Attack"}],"total":48213,"playCount":"12"}
         """)
 
-        XCTAssertEqual(scrobbles.label, "listenbrainz")
-        XCTAssertEqual(scrobbles.playCount, 12)
-        XCTAssertEqual(scrobbles.counts, "×12 · 48.2K")
+        XCTAssertEqual(listens.playCount, 12)
+        XCTAssertEqual(listens.counts, "×12 · 48.2K")
     }
 
-    func testScrobblesFromLastfmKeepTheirLabelAndCountTheTotalAlone() throws {
-        let scrobbles = try decode(LastfmScrobbles.self, #"{"tracks":[{"title":"a","artist":"b"}],"total":42,"playCount":null}"#)
+    func testListenbrainzCountsTheTotalAloneWithoutStats() throws {
+        let listens = try decode(ListenbrainzListens.self, #"{"tracks":[{"title":"a","artist":"b"}],"total":42,"playCount":null}"#)
 
-        XCTAssertEqual(scrobbles.label, "last.fm")
-        XCTAssertEqual(scrobbles.counts, "42")
+        XCTAssertEqual(listens.counts, "42")
     }
 
-    func testLastfmDropsTracksWithoutTitleOrArtistAndToleratesNoTotal() throws {
-        let scrobbles = try decode(LastfmScrobbles.self, #"{"tracks":[{"title":"","artist":"x"},{"title":"y"}],"total":null}"#)
-        XCTAssertNil(scrobbles.latest)
-        XCTAssertNil(scrobbles.compactTotal)
-        XCTAssertNil(scrobbles.counts)
+    func testListenbrainzDropsTracksWithoutTitleOrArtistAndToleratesNoTotal() throws {
+        let listens = try decode(ListenbrainzListens.self, #"{"tracks":[{"title":"","artist":"x"},{"title":"y"}],"total":null}"#)
+        XCTAssertNil(listens.latest)
+        XCTAssertNil(listens.compactTotal)
+        XCTAssertNil(listens.counts)
     }
 
     func testSteamLeadsWithTheGameRunningNow() throws {

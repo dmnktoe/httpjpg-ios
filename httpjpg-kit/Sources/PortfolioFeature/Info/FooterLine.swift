@@ -5,7 +5,7 @@ enum FooterLine: Identifiable {
     case discord(DiscordPresence)
     case film(LetterboxdFilm)
     case record(DiscogsRelease)
-    case scrobble(LastfmScrobbles.Track, label: String, counts: String?)
+    case listen(ListenbrainzListens.Track, counts: String?)
     case steam(SteamStatus, SteamStatus.Line)
     case youtube(YoutubeStatus.Channel, YoutubeStatus.Video)
     case github(Data?, GithubStatus.Activity)
@@ -19,7 +19,7 @@ enum FooterLine: Identifiable {
         case .discord: return "discord"
         case .film: return "letterboxd"
         case .record: return "discogs"
-        case .scrobble: return "lastfm"
+        case .listen: return "listenbrainz"
         case .steam: return "steam"
         case .youtube: return "youtube"
         case .github: return "github"
@@ -33,7 +33,7 @@ enum FooterLine: Identifiable {
     var isLive: Bool {
         switch self {
         case .discord(let presence): return presence.status != .offline
-        case .scrobble(let track, _, _): return track.isNowPlaying
+        case .listen(let track, _): return track.isNowPlaying
         case .steam(_, let line): return line.kind == .playing
         default: return false
         }
@@ -43,7 +43,7 @@ enum FooterLine: Identifiable {
         switch self {
         case .film(let film): return film.watchedDate
         case .record(let record): return record.addedAt
-        case .scrobble(let track, _, _): return track.scrobbledAt
+        case .listen(let track, _): return track.listenedAt
         case .steam(_, let line): return line.game?.lastPlayedAt
         case .youtube(_, let video): return video.publishedAt
         case .github(_, let activity): return activity.createdAt

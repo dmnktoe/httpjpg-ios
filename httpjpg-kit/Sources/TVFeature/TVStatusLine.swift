@@ -11,7 +11,7 @@ struct TVStatusLine: Identifiable, Hashable {
         discord: DiscordPresence?,
         film: LetterboxdFilm?,
         record: DiscogsRelease?,
-        scrobbles: LastfmScrobbles? = nil,
+        listens: ListenbrainzListens? = nil,
         steam: SteamStatus? = nil,
         youtube: YoutubeStatus? = nil,
         github: GithubStatus? = nil,
@@ -40,14 +40,14 @@ struct TVStatusLine: Identifiable, Hashable {
         if let record, !record.title.isEmpty {
             lines.append(TVStatusLine(id: "discogs", text: "discogs: " + record.credit, date: record.addedAt))
         }
-        if let scrobbles, let track = scrobbles.latest {
-            let detail = [track.title, track.artist, track.isNowPlaying ? "▶" : nil, scrobbles.counts]
+        if let listens, let track = listens.latest {
+            let detail = [track.title, track.artist, track.isNowPlaying ? "▶" : nil, listens.counts]
                 .compactMap { $0 }
             lines.append(TVStatusLine(
-                id: "lastfm",
-                text: "\(scrobbles.label): " + detail.joined(separator: " · "),
+                id: "listenbrainz",
+                text: "listenbrainz: " + detail.joined(separator: " · "),
                 isLive: track.isNowPlaying,
-                date: track.scrobbledAt
+                date: track.listenedAt
             ))
         }
         if let steam, let line = steam.line {
@@ -103,7 +103,7 @@ struct TVStatusLine: Identifiable, Hashable {
         async let discord = flags.isDiscordEnabled ? await api.discordPresence() : nil
         async let film = flags.isLetterboxdEnabled ? await api.latestFilm() : nil
         async let record = flags.isDiscogsEnabled ? await api.latestRecord() : nil
-        async let scrobbles = flags.isLastfmEnabled ? await api.lastfmScrobbles() : nil
+        async let listens = flags.isListenbrainzEnabled ? await api.listenbrainzListens() : nil
         async let steam = flags.isSteamEnabled ? await api.steamStatus() : nil
         async let youtube = flags.isYoutubeEnabled ? await api.youtubeStatus() : nil
         async let github = flags.isGithubEnabled ? await api.githubStatus() : nil
@@ -114,7 +114,7 @@ struct TVStatusLine: Identifiable, Hashable {
             discord: discord,
             film: film,
             record: record,
-            scrobbles: scrobbles,
+            listens: listens,
             steam: steam,
             youtube: youtube,
             github: github,

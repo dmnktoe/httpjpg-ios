@@ -14,7 +14,7 @@ struct WatchStatusLine: Identifiable {
         var discord: DiscordPresence?
         var film: LetterboxdFilm?
         var record: DiscogsRelease?
-        var scrobbles: LastfmScrobbles?
+        var listens: ListenbrainzListens?
         var steam: SteamStatus?
         var youtube: YoutubeStatus?
         var github: GithubStatus?
@@ -50,12 +50,11 @@ struct WatchStatusLine: Identifiable {
                 date: record.addedAt
             ))
         }
-        if let scrobbles = sources.scrobbles, let track = scrobbles.latest {
-            let marks = [track.isNowPlaying ? "▶" : nil, track.isLoved ? "♥" : nil].compactMap { $0 }
+        if let listens = sources.listens, let track = listens.latest {
             lines.append(WatchStatusLine(
-                id: "lastfm", label: scrobbles.label, image: track.image,
-                text: track.title, detail: ([track.artist] + marks).joined(separator: " "),
-                isLive: track.isNowPlaying, date: track.scrobbledAt
+                id: "listenbrainz", label: "listenbrainz", image: track.image,
+                text: track.title, detail: track.isNowPlaying ? "\(track.artist) ▶" : track.artist,
+                isLive: track.isNowPlaying, date: track.listenedAt
             ))
         }
         if let steam = sources.steam, let line = steam.line {
@@ -138,7 +137,7 @@ struct WatchStatusLine: Identifiable {
         async let discord = flags.isDiscordEnabled ? await api.discordPresence() : nil
         async let film = flags.isLetterboxdEnabled ? await api.latestFilm() : nil
         async let record = flags.isDiscogsEnabled ? await api.latestRecord() : nil
-        async let scrobbles = flags.isLastfmEnabled ? await api.lastfmScrobbles() : nil
+        async let listens = flags.isListenbrainzEnabled ? await api.listenbrainzListens() : nil
         async let steam = flags.isSteamEnabled ? await api.steamStatus() : nil
         async let youtube = flags.isYoutubeEnabled ? await api.youtubeStatus() : nil
         async let github = flags.isGithubEnabled ? await api.githubStatus() : nil
@@ -151,7 +150,7 @@ struct WatchStatusLine: Identifiable {
             discord: discord,
             film: film,
             record: record,
-            scrobbles: scrobbles,
+            listens: listens,
             steam: steam,
             youtube: youtube,
             github: github,

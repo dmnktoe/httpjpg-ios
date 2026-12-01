@@ -28,7 +28,7 @@ final class TVStatusLineTests: XCTestCase {
             discord: nil,
             film: nil,
             record: nil,
-            scrobbles: try decode(#"{"tracks": [{"title": "angel", "artist": "massive attack", "nowPlaying": true}]}"#),
+            listens: try decode(#"{"tracks": [{"title": "angel", "artist": "massive attack", "nowPlaying": true}]}"#),
             steam: try decode(#"{"profile": {}, "games": [{"appId": 10, "name": "counter-strike", "minutesTwoWeeks": 120}]}"#),
             youtube: try decode(#"{"channel": {"title": "httpjpg", "subscriberCount": 812}, "videos": [{"title": "studio tour"}]}"#),
             github: try decode(##"{"profile": {}, "activity": [{"verb": "merged", "repo": "dmnktoe/httpjpg", "detail": "#42"}]}"##),
@@ -38,7 +38,7 @@ final class TVStatusLineTests: XCTestCase {
         )
 
         XCTAssertEqual(lines.map(\.text), [
-            "last.fm: angel · massive attack · ▶",
+            "listenbrainz: angel · massive attack · ▶",
             "steam: counter-strike · 2h / 2w",
             "youtube: (812) · studio tour",
             "github: merged dmnktoe/httpjpg #42",
@@ -51,12 +51,12 @@ final class TVStatusLineTests: XCTestCase {
             discord: try decode(#"{"status": "offline"}"#),
             film: try decode(#"{"title": "stalker", "watchedDate": "2026-11-05"}"#),
             record: try decode(#"{"title": "saw", "artist": "aphex twin", "addedAt": "2026-11-20T10:00:00Z"}"#),
-            scrobbles: try decode(#"{"tracks": [{"title": "angel", "artist": "massive attack", "nowPlaying": true}]}"#),
+            listens: try decode(#"{"tracks": [{"title": "angel", "artist": "massive attack", "nowPlaying": true}]}"#),
             trophy: nil,
             weather: nil
         )
 
-        XCTAssertEqual(lines.map(\.id), ["lastfm", "discogs", "letterboxd", "discord"])
+        XCTAssertEqual(lines.map(\.id), ["listenbrainz", "discogs", "letterboxd", "discord"])
     }
 
     func testSilentAndEmptySourcesAreLeftOut() throws {
