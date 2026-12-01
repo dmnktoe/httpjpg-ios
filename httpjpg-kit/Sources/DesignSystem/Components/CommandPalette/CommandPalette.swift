@@ -157,22 +157,18 @@ public struct CommandPalette: View {
     @ViewBuilder
     private var resultsBlock: some View {
         if status == .searching, results.isEmpty {
-            HStack {
-                Spacer(minLength: 0)
-                ProgressView()
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, Spacing.s8)
-            .accessibilityLabel("Searching")
+            Throbber(label: "Searching")
+                .foregroundStyle(theme.foreground)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Spacing.s8)
         } else if !results.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.s3) {
                 HStack(spacing: Spacing.s2) {
                     sectionLabel(results.count == 1 ? "1 match" : "\(results.count) matches")
 
                     if status == .searching {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .accessibilityLabel("Searching")
+                        Throbber(size: .sm, label: "Searching")
+                            .foregroundStyle(theme.foreground)
                     }
                 }
 

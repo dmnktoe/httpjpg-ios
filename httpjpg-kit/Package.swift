@@ -39,6 +39,7 @@ let package = Package(
                 .product(name: "SVGView", package: "SVGView", condition: .when(platforms: [.iOS])),
                 .product(name: "BorderBeam", package: "border-beam-ios", condition: .when(platforms: [.iOS])),
             ],
+            resources: [.copy("Resources/Loader")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(

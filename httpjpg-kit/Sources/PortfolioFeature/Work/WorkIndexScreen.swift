@@ -22,9 +22,8 @@ struct WorkIndexScreen: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         if app.workIndex.isLoading {
-                            ProgressView()
-                                .tint(theme.foreground)
-                                .accessibilityLabel("Loading")
+                            Throbber(size: .sm)
+                                .foregroundStyle(theme.foreground)
                         }
                     }
                 }
