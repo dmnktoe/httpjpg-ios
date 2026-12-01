@@ -32,6 +32,7 @@ struct PageScreen: View {
                 LoadingState()
             }
         }
+        .lightboxGallery()
         .pageSurface(forcingDark: pageIsDark)
         .navigationTitle(displayTitle)
         .navigationBarTitleDisplayMode(.inline)

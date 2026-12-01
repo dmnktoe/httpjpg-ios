@@ -47,6 +47,7 @@ struct WorkDetailScreen: View {
                 LoadingState()
             }
         }
+        .lightboxGallery()
         .pageSurface(forcingDark: pageIsDark)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
