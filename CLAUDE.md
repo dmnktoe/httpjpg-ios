@@ -98,6 +98,15 @@ The feed is the `post` stories in Storyblok's `feed/` folder — photo dumps and
 - **Composer.** `ComposerModel` owns the draft; `CropGeometry` is the pure arithmetic (unit rects, so a crop survives a change of preview size); `CropScrollView` is the fixed frame with the photo panning underneath; `ImageExport` decides what bytes go up — the picked file for a fitted JPEG/PNG/GIF/WebP, a JPEG otherwise. A fitted file keeps its pixels and camera data but never its location: GPS is stripped without re-encoding, and a file that cannot be stripped is re-encoded. A file only an EXIF orientation turns upright is re-encoded too: Storyblok's WebP renditions keep the raw pixels and browsers ignore the tag in WebP, so it would show sideways on the web. A video is exported once when picked (`VideoExport.shareable`) and uploaded as that copy: re-encoded to H.264 `.mp4` at most 1080p — iPhone HEVC does not play in every browser — with `AVMetadataItemFilter.forSharing()`, which drops location and other personal metadata, and checked afterwards: a copy that still names a location is thrown away.
 - A new field on `post` / `post_image` starts in the web repo's schema, then lands in `PostBlok` and the composer's `FeedPublishRequest`.
 
+## Lightbox
+
+Mirrors the web's lightbox: one per page, paging through every picture on it.
+
+- **One gallery per screen.** `lightboxGallery()` on a screen collects the `LightboxItem`s of every `AssetImage` below it (a preference, so in page order) and presents them; `WorkDetailScreen` and `PageScreen` carry it. An image outside a gallery opens on its own. The feed post builds its items itself, pictures only — videos never open it.
+- **UIKit owns the gestures** (`LightboxStage`, `LightboxPage`): a paging scroll view of zoomable pages plus one dismiss pan. A vertical drag on a picture at rest closes it (follows the finger, shrinks, fades the backdrop); zoomed in, the drag pans instead.
+- **No opening mid-navigation.** `open` is ignored while the thumbnail's screen is still being pushed or popped (its controller has a `transitionCoordinator`): a second tap on a feed grid tile lands on the post zooming in, and a tap on the next tile can land on the one zooming out.
+- **The flight is the stage's own**, on iOS 17 and 18 alike: the cover is presented without animation over a clear background, and the image flies out of the thumbnail and back into whichever one it was paged to (`lightboxSource`, which also hides that thumbnail while open). Reduce Motion fades instead. The system zoom transition is not used here: its interactive dismissal cannot be switched off while zoomed and fights the pan.
+
 ## Testing
 
 Tests live next to the code they cover, in `httpjpg-kit/Tests/`. The package

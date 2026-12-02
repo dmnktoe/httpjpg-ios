@@ -16,11 +16,9 @@ public struct AssetImage: View {
 
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.displayScale) private var displayScale
-    @Environment(\.chromeAccent) private var accent
-    @Environment(\.chromeOnAccent) private var onAccent
+    @Environment(\.lightboxController) private var gallery
 
-    @State private var isZoomed = false
-    @State private var isSettling = false
+    @State private var standalone = LightboxController()
 
     public init(
         asset: StoryblokAsset,
@@ -49,35 +47,44 @@ public struct AssetImage: View {
             if asset.hasCredit, copyrightPosition == .below {
                 VStack(alignment: .leading, spacing: Spacing.s1) {
                     framedImage
+                        .lightboxSource(id: lightboxItem.id, in: lightbox)
                     CopyrightLabel(asset.copyrightText, source: asset.sourceText, position: .below)
                 }
             } else {
-                framedImage.overlay(alignment: overlayAlignment) {
-                    if asset.hasCredit {
-                        CopyrightLabel(asset.copyrightText, source: asset.sourceText, position: copyrightPosition)
-                            .padding(copyrightPosition == .overlay ? 0 : Spacing.s2)
+                framedImage
+                    .overlay(alignment: overlayAlignment) {
+                        if asset.hasCredit {
+                            CopyrightLabel(asset.copyrightText, source: asset.sourceText, position: copyrightPosition)
+                                .padding(copyrightPosition == .overlay ? 0 : Spacing.s2)
+                        }
                     }
-                }
-            }
-        }
-        .preference(key: ImageViewerHeldKey.self, value: isZoomed || isSettling)
-        .onChange(of: isZoomed) { wasOpen, isOpen in
-            guard wasOpen, !isOpen else { return }
-            isSettling = true
-            Task {
-                try? await Task.sleep(for: .milliseconds(400))
-                isSettling = false
+                    .lightboxSource(id: lightboxItem.id, in: lightbox)
             }
         }
         .modifier(LightboxTapModifier(
-            isEnabled: opensLightbox,
-            isPresented: $isZoomed,
-            url: zoomURL,
-            accessibilityText: asset.accessibilityText(fallback: fallbackAlt),
-            animated: asset.isGIF,
-            accent: accent,
-            onAccent: onAccent
+            item: lightboxItem,
+            lightbox: lightbox,
+            presentsItself: gallery == nil
         ))
+    }
+
+    private var lightbox: LightboxController? {
+        guard opensLightbox else { return nil }
+        return gallery ?? standalone
+    }
+
+    private var lightboxItem: LightboxItem {
+        LightboxItem(
+            id: asset.filename ?? "",
+            url: zoomURL,
+            placeholderURL: displayURL,
+            aspectRatio: asset.mediaAspectRatio ?? ImageService.aspectRatio(of: asset.filename),
+            accessibilityText: asset.accessibilityText(fallback: fallbackAlt),
+            isAnimated: asset.isGIF,
+            copyright: asset.copyrightText,
+            copyrightSource: asset.sourceText,
+            sourceContentMode: contentMode
+        )
     }
 
     private var framedImage: some View {
@@ -95,12 +102,7 @@ public struct AssetImage: View {
 
     private var image: some View {
         RemoteImage(
-            url: URL(string: ImageService.Preset.width(
-                asset.filename,
-                PageLayout.cardWidth(viewport: viewportWidth),
-                scale: displayScale,
-                focus: asset.focus ?? ""
-            )),
+            url: displayURL,
             placeholderURL: blurOnLoad && !asset.isGIF
                 ? URL(string: ImageService.Preset.blur(asset.filename, focus: asset.focus ?? ""))
                 : nil,
@@ -109,6 +111,15 @@ public struct AssetImage: View {
             accessibilityText: asset.accessibilityText(fallback: fallbackAlt),
             animated: asset.isGIF
         )
+    }
+
+    private var displayURL: URL? {
+        URL(string: ImageService.Preset.width(
+            asset.filename,
+            PageLayout.cardWidth(viewport: viewportWidth),
+            scale: displayScale,
+            focus: asset.focus ?? ""
+        ))
     }
 
     private var zoomURL: URL? {
@@ -126,26 +137,19 @@ public struct AssetImage: View {
 }
 
 private struct LightboxTapModifier: ViewModifier {
-    let isEnabled: Bool
-    @Binding var isPresented: Bool
-    let url: URL?
-    let accessibilityText: String
-    let animated: Bool
-    let accent: Color?
-    let onAccent: Color?
+    let item: LightboxItem
+    let lightbox: LightboxController?
+    let presentsItself: Bool
 
     func body(content: Content) -> some View {
-        if isEnabled {
+        if let lightbox, presentsItself {
             content
-                .onTapGesture { isPresented = true }
-                .fullScreenCover(isPresented: $isPresented) {
-                    ImageZoomViewer(
-                        url: url,
-                        accessibilityText: accessibilityText,
-                        animated: animated
-                    )
-                    .chromeAccent(accent, onAccent: onAccent)
-                }
+                .onTapGesture { lightbox.open(item) }
+                .lightbox(lightbox)
+        } else if let lightbox {
+            content
+                .onTapGesture { lightbox.open(item) }
+                .preference(key: LightboxItemsKey.self, value: [item])
         } else {
             content
         }

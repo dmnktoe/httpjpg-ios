@@ -13,7 +13,7 @@ struct FeedPostView: View {
     @Environment(\.displayScale) private var displayScale
 
     @State private var index = 0
-    @State private var isZoomed = false
+    @State private var lightbox = LightboxController()
 
     private static let dotSize: CGFloat = 6
 
@@ -63,18 +63,52 @@ struct FeedPostView: View {
                 counter
             }
         }
-        .onTapGesture {
-            if images[min(index, images.count - 1)].videoURL == nil {
-                isZoomed = true
-            }
+        .lightboxSource(id: currentImage.id, in: lightbox)
+        .onTapGesture { openLightbox() }
+        .lightbox(lightbox)
+        .onChange(of: lightbox.index) { _, position in
+            followLightbox(to: position)
         }
-        .fullScreenCover(isPresented: $isZoomed) {
-            ImageZoomViewer(
-                url: fullURL(images[min(index, images.count - 1)]),
-                accessibilityText: images[min(index, images.count - 1)].accessibilityText,
-                animated: images[min(index, images.count - 1)].image?.isGIF ?? false
-            )
+    }
+
+    private var currentImage: PostImageBlok {
+        images[min(index, images.count - 1)]
+    }
+
+    private var pictures: [PostImageBlok] {
+        images.filter { $0.filename != nil }
+    }
+
+    private func openLightbox() {
+        let pictures = self.pictures
+        guard let position = pictures.firstIndex(where: { $0.id == currentImage.id }) else { return }
+        lightbox.open(pictures.map { lightboxItem($0) }, at: position)
+    }
+
+    private func followLightbox(to position: Int) {
+        guard lightbox.isPresented,
+              lightbox.items.indices.contains(position),
+              let slide = images.firstIndex(where: { $0.id == lightbox.items[position].id })
+        else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            index = slide
         }
+    }
+
+    private func lightboxItem(_ image: PostImageBlok) -> LightboxItem {
+        LightboxItem(
+            id: image.id,
+            url: fullURL(image),
+            placeholderURL: frameURL(image),
+            aspectRatio: image.image?.mediaAspectRatio ?? ImageService.aspectRatio(of: image.filename),
+            accessibilityText: image.accessibilityText,
+            isAnimated: image.image?.isGIF ?? false,
+            copyright: image.image?.copyrightText,
+            copyrightSource: image.image?.sourceText,
+            sourceContentMode: image.fit == .contain ? .fit : .fill
+        )
     }
 
     @ViewBuilder

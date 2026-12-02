@@ -101,6 +101,37 @@ final class DesignSystemSnapshotTests: XCTestCase {
         )
     }
 
+    func testLightboxChrome() {
+        let gallery = lightboxChrome(position: 2, count: 5, copyright: "Jane Doe", source: "Studio Archive")
+        let single = lightboxChrome(position: 1, count: 1, copyright: nil, source: nil)
+
+        assertSnapshot(
+            of: host(gallery, size: CGSize(width: 390, height: 520)),
+            as: Self.image,
+            named: "lightbox-chrome-gallery"
+        )
+        assertSnapshot(
+            of: host(single, size: CGSize(width: 390, height: 520)),
+            as: Self.image,
+            named: "lightbox-chrome-single"
+        )
+    }
+
+    private func lightboxChrome(position: Int, count: Int, copyright: String?, source: String?) -> some View {
+        ZStack {
+            Palette.black
+            Palette.neutral.s500
+                .aspectRatio(3.0 / 2.0, contentMode: .fit)
+            LightboxChrome(
+                position: position,
+                count: count,
+                copyright: copyright,
+                copyrightSource: source,
+                onClose: {}
+            )
+        }
+    }
+
     func testThrobberHoldsAFrameInTheForegroundColour() {
         let view = VStack(spacing: 0) {
             throbbers(.light)
