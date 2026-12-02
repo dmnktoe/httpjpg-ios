@@ -55,6 +55,10 @@ final class LightboxControllerTests: XCTestCase {
 
         XCTAssertFalse(controller.isPresented)
         XCTAssertTrue(controller.isHeld, "the page stays held while the cover settles")
+        XCTAssertTrue(controller.isClosing, "the chrome stays hidden while the cover goes")
+
+        controller.open([item("b")], at: 0)
+        XCTAssertFalse(controller.isClosing)
     }
 
     func testATapWhileItsScreenIsStillMovingIsIgnored() {

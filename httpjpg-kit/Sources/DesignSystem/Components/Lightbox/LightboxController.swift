@@ -56,6 +56,7 @@ public final class LightboxController {
         if let stage {
             stage.close()
         } else {
+            stageWillClose()
             finishClose()
         }
     }
@@ -118,7 +119,6 @@ public final class LightboxController {
         guard isPresented else { return }
         Self.withoutAnimation {
             isPresented = false
-            isClosing = false
             isDragging = false
         }
         isSettling = true
