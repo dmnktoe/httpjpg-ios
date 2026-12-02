@@ -243,7 +243,7 @@ public struct CommandPalette: View {
                 .opacity(Opacities.subtle)
                 .accessibilityHidden(true)
 
-            // The header's eyebrow already says "search the site"; the hint only adds the how.
+            // The eyebrow already says "search the site"; the hint adds only the how.
             Text(isAskAvailable ? "type to filter · enter to ask" : "type to filter")
                 .font(Typography.mono(Typography.Size.sm))
                 .foregroundStyle(theme.muted)

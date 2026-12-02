@@ -144,9 +144,8 @@ jobs:
       - name: Validate project.yml
         shell: bash
         run: |
-          # Checked-in pbxproj uses stable AA00… IDs; brew xcodegen rewrites
-          # random UUIDs. Only assert that project.yml still generates, then
-          # restore the committed project for the rest of the job.
+          # xcodegen writes random UUIDs over the committed AA00… IDs: only check
+          # that project.yml still generates, then restore the committed project.
           xcodegen generate
           git checkout -- httpjpg.xcodeproj
 

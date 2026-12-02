@@ -81,7 +81,7 @@ final class AskSearchModel {
         setQuery(value)
     }
 
-    /// Called once a query led somewhere (a tap or an ask), so only queries that paid off are offered back.
+    /// Called once a query led somewhere (a tap or an ask): only those are offered back.
     func rememberQuery() {
         recentQueries = recents.remember(query)
     }
@@ -175,7 +175,6 @@ final class AskSearchModel {
         }
     }
 
-    /// "in 12 s" for a known wait, the fallback without one.
     static func waitHint(_ seconds: Int?, fallback: String) -> String {
         guard let seconds, seconds > 0 else { return fallback }
         return "in \(seconds) s"

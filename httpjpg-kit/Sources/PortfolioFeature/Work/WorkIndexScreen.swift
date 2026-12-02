@@ -129,8 +129,7 @@ struct WorkIndexScreen: View {
             .minimumScaleFactor(0.7)
     }
 
-    // Sized by a hidden two-line headline so the real title, which runs to two
-    // lines in the CMS, replaces it without reflowing the page.
+    // Two hidden lines, as the CMS title runs to two, so the real one lands without a reflow.
     private var headlineSkeleton: some View {
         headline(" \n ")
             .hidden()

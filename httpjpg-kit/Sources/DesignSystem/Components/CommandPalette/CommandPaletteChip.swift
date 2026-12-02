@@ -1,7 +1,7 @@
 import SwiftUI
 import Tokens
 
-/// A tappable query chip; the mono glyph says where it came from (suggestion, history, source, ask).
+/// The mono glyph says where the query came from: suggestion, history, source or ask.
 struct CommandPaletteChip: View {
     enum Tone {
         case plain

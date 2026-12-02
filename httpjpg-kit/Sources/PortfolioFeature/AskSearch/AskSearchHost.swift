@@ -74,7 +74,7 @@ struct AskSearchHost: View {
         .pageTheme(theme)
         .presentationDetents([.medium, .large], selection: $detent)
         .presentationDragIndicator(.visible)
-        // An answer needs the room: lift the sheet as soon as the assistant starts, not when the user notices.
+        // An answer needs the room: lift the sheet as soon as the assistant starts.
         .onChange(of: model.status) { _, status in
             guard status == .answering else { return }
             detent = .large
@@ -129,8 +129,8 @@ struct AskSearchHost: View {
     }
 }
 
-// Results scroll beneath the header instead of sliding over it. iOS 26 lets the
-// header join the sheet's scroll edge effect; earlier systems need a backing.
+// Results scroll beneath the header: on iOS 26 through the sheet's scroll edge
+// effect, earlier behind a backing.
 private struct HeaderBar<Header: View>: ViewModifier {
     @ViewBuilder let header: () -> Header
 

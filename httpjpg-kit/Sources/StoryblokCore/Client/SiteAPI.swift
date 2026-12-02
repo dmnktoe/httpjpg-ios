@@ -29,8 +29,8 @@ public actor SiteAPI {
         await get(XTimeline.self, path: "/api/x")
     }
 
-    public func lastfmScrobbles() async -> LastfmScrobbles? {
-        await get(LastfmScrobbles.self, path: "/api/lastfm")
+    public func listenbrainzListens() async -> ListenbrainzListens? {
+        await get(ListenbrainzListens.self, path: "/api/listenbrainz")
     }
 
     public func steamStatus() async -> SteamStatus? {

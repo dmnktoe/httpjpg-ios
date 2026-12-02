@@ -61,8 +61,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
 
     private static var glassID: String { "tab-bar" }
 
-    // The finger leads: the selection follows a touch the moment it lands, the
-    // way the system tab bar's lens does, and only commits on release.
+    // The finger leads, like the system tab bar's lens: selection follows a touch, commits on release.
     private var highlighted: Item {
         scrubbed ?? selection
     }
@@ -118,8 +117,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
             }
     }
 
-    // Segments hug their labels, so they differ in width; a touch past either
-    // end of the bar lands on the nearest segment.
+    // Segments hug their labels, so widths differ; a touch past either end takes the nearest one.
     private func item(at x: CGFloat) -> Item? {
         let laidOut = items.filter { segmentFrames[$0] != nil }
         return laidOut.first { x < segmentFrames[$0]?.maxX ?? 0 } ?? laidOut.last
