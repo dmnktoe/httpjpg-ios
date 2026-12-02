@@ -30,11 +30,7 @@ public struct LoadingState: View {
                 .tracking(Typography.Size.sm * 0.05)
                 .foregroundStyle(gradient)
 
-            Text("▰▰▰▱▱▱▰▰▰▱▱▱")
-                .font(Typography.mono(Typography.Size.xs))
-                .tracking(Typography.Size.xs * 0.2)
-                .opacity(Opacities.muted)
-                .accessibilityHidden(true)
+            Throbber(label: nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)

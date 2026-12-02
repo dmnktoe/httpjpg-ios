@@ -21,6 +21,28 @@ final class DesignSystemSnapshotTests: XCTestCase {
         assertSnapshot(of: host(selected, size: CGSize(width: 320, height: 80)), as: Self.image, named: "tag-chip-selected")
     }
 
+    func testAWrappedHeadlineKeepsItsInkInsideItsFrame() {
+        let view = VStack(alignment: .leading, spacing: 0) {
+            Text("+++ on air again +++")
+                .font(.system(size: 12, design: .monospaced))
+            Headline("outlet label + outlet radio — te3shay mix", level: .one)
+                .background(Palette.primary.s500.opacity(0.25))
+            Text("In spring 2023 we ran a temporary showroom.")
+                .font(.system(size: 14))
+        }
+        .padding(Spacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PageTheme.light.background)
+        .environment(\.pageTheme, .light)
+        .environment(\.viewportWidth, 320)
+
+        assertSnapshot(
+            of: host(view, size: CGSize(width: 320, height: 360)),
+            as: Self.image,
+            named: "headline-wrapped"
+        )
+    }
+
     func testHeadlineLevels() {
         let view = VStack(alignment: .leading, spacing: Spacing.s3) {
             Headline("httpjpg", level: .one)
@@ -108,6 +130,34 @@ final class DesignSystemSnapshotTests: XCTestCase {
                 onClose: {}
             )
         }
+    }
+
+    func testThrobberHoldsAFrameInTheForegroundColour() {
+        let view = VStack(spacing: 0) {
+            throbbers(.light)
+            throbbers(.dark)
+        }
+
+        assertSnapshot(
+            of: host(view, size: CGSize(width: 320, height: 128)),
+            as: Self.image,
+            named: "throbber-frames"
+        )
+    }
+
+    private func throbbers(_ theme: PageTheme) -> some View {
+        HStack(spacing: Spacing.s4) {
+            Throbber(size: .md, label: nil, pinnedFrame: Throbber.stillFrame)
+            Throbber(size: .md, label: nil, pinnedFrame: 10)
+                .foregroundStyle(Palette.primary.s500)
+            Throbber(size: .sm, label: nil, pinnedFrame: Throbber.stillFrame)
+            Throbber(size: .sm, label: nil, pinnedFrame: 4)
+        }
+        .padding(Spacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(theme.foreground)
+        .background(theme.background)
+        .environment(\.pageTheme, theme)
     }
 
     private func chip(selected: Bool) -> some View {

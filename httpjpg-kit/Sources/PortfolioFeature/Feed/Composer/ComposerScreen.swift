@@ -276,8 +276,8 @@ struct ComposerScreen: View {
             EmptyView()
         case .uploading(let done, let total):
             HStack(spacing: Spacing.s3) {
-                ProgressView()
-                    .tint(theme.foreground)
+                Throbber(size: .sm, label: nil)
+                    .foregroundStyle(theme.foreground)
                 MonoText("uploading \(done) / \(total) …", size: Typography.Size.xs)
             }
             .accessibilityElement(children: .combine)
