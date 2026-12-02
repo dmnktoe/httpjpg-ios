@@ -18,6 +18,7 @@ public struct WorkTopicTag: Hashable, Sendable {
         .discipline("typography", "Typography & Editorial"),
         .discipline("illustration", "Illustration"),
         .discipline("motion", "Motion & Sound"),
+        .discipline("education", "Education"),
 
         .platform("web", "Web"),
         .platform("ios", "iOS"),
@@ -28,6 +29,7 @@ public struct WorkTopicTag: Hashable, Sendable {
         .kind("collaboration", "Collaboration"),
         .kind("open-source", "Open Source"),
         .kind("student-work", "Student Work"),
+        .kind("community", "Community"),
     ]
 
     private static let byValue: [String: WorkTopicTag] = {
