@@ -101,8 +101,6 @@ private struct HeadlineLeading: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            // This tight, the last baseline sits on the frame's bottom edge and the descenders hang below it,
-            // into whatever follows.
             content
                 .lineHeight(.multiple(factor: naturalLineHeight + ratio))
                 .padding(.bottom, ratio < 0 ? descenderDepth : 0)
