@@ -39,9 +39,11 @@ public final class LightboxController {
 
     public func open(_ items: [LightboxItem], at index: Int) {
         guard !items.isEmpty, !isPresented else { return }
+        let index = LightboxPaging.clamp(index, count: items.count)
+        guard !isInTransition(items[index].id) else { return }
         settleTask?.cancel()
         self.items = items
-        self.index = LightboxPaging.clamp(index, count: items.count)
+        self.index = index
         isClosing = false
         isDragging = false
         isChromeVisible = true
@@ -99,6 +101,17 @@ public final class LightboxController {
               view.window != nil
         else { return nil }
         return view.convert(view.bounds, to: nil)
+    }
+
+    private func isInTransition(_ id: String) -> Bool {
+        var responder: UIResponder? = sources[id]?.view
+        while let current = responder {
+            if let controller = current as? UIViewController {
+                return controller.transitionCoordinator != nil
+            }
+            responder = current.next
+        }
+        return false
     }
 
     private func endPresentation() {

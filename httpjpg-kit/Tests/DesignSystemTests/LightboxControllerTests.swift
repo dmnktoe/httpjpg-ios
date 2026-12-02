@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @testable import DesignSystem
@@ -54,6 +55,32 @@ final class LightboxControllerTests: XCTestCase {
 
         XCTAssertFalse(controller.isPresented)
         XCTAssertTrue(controller.isHeld, "the page stays held while the cover settles")
+    }
+
+    func testATapWhileItsScreenIsStillBeingPushedIsIgnored() async throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        window.rootViewController = navigation
+        window.isHidden = false
+        let screen = UIViewController()
+        let thumbnail = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        screen.view.addSubview(thumbnail)
+        let controller = LightboxController()
+        controller.register(thumbnail, for: "a")
+
+        navigation.pushViewController(screen, animated: true)
+        let push = try XCTUnwrap(navigation.transitionCoordinator)
+
+        controller.open([item("a")], at: 0)
+        XCTAssertFalse(controller.isPresented)
+
+        let pushed = expectation(description: "pushed")
+        push.animate(alongsideTransition: nil) { _ in pushed.fulfill() }
+        await fulfillment(of: [pushed], timeout: 2)
+
+        controller.open([item("a")], at: 0)
+        XCTAssertTrue(controller.isPresented)
+        window.isHidden = true
     }
 
     private func item(_ id: String) -> LightboxItem {
