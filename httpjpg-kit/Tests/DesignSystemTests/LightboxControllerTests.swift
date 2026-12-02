@@ -57,33 +57,66 @@ final class LightboxControllerTests: XCTestCase {
         XCTAssertTrue(controller.isHeld, "the page stays held while the cover settles")
     }
 
-    func testATapWhileItsScreenIsStillBeingPushedIsIgnored() async throws {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        let navigation = UINavigationController(rootViewController: UIViewController())
-        window.rootViewController = navigation
-        window.isHidden = false
-        let screen = UIViewController()
-        let thumbnail = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+    func testATapWhileItsScreenIsStillMovingIsIgnored() {
+        let screen = MovingScreen()
+        let thumbnail = UIView()
         screen.view.addSubview(thumbnail)
         let controller = LightboxController()
         controller.register(thumbnail, for: "a")
 
-        navigation.pushViewController(screen, animated: true)
-        let push = try XCTUnwrap(navigation.transitionCoordinator)
-
+        screen.transition = StillTransition()
         controller.open([item("a")], at: 0)
         XCTAssertFalse(controller.isPresented)
 
-        let pushed = expectation(description: "pushed")
-        push.animate(alongsideTransition: nil) { _ in pushed.fulfill() }
-        await fulfillment(of: [pushed], timeout: 2)
-
+        screen.transition = nil
         controller.open([item("a")], at: 0)
         XCTAssertTrue(controller.isPresented)
-        window.isHidden = true
     }
 
     private func item(_ id: String) -> LightboxItem {
         LightboxItem(id: id, url: URL(string: "https://a.storyblok.com/f/1/\(id).jpg"))
     }
+}
+
+private final class MovingScreen: UIViewController {
+    var transition: UIViewControllerTransitionCoordinator?
+
+    override var transitionCoordinator: UIViewControllerTransitionCoordinator? {
+        transition
+    }
+}
+
+@MainActor
+private final class StillTransition: NSObject, UIViewControllerTransitionCoordinator {
+    let isAnimated = true
+    let presentationStyle = UIModalPresentationStyle.none
+    let initiallyInteractive = false
+    let isInterruptible = false
+    let isInteractive = false
+    let isCancelled = false
+    let transitionDuration: TimeInterval = 0.35
+    let percentComplete: CGFloat = 0.5
+    let completionVelocity: CGFloat = 1
+    let completionCurve = UIView.AnimationCurve.easeInOut
+    let containerView = UIView()
+    let targetTransform = CGAffineTransform.identity
+
+    func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? { nil }
+
+    func view(forKey key: UITransitionContextViewKey) -> UIView? { nil }
+
+    func animate(
+        alongsideTransition animation: ((UIViewControllerTransitionCoordinatorContext) -> Void)?,
+        completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?
+    ) -> Bool { false }
+
+    func animateAlongsideTransition(
+        in view: UIView?,
+        animation: ((UIViewControllerTransitionCoordinatorContext) -> Void)?,
+        completion: ((UIViewControllerTransitionCoordinatorContext) -> Void)?
+    ) -> Bool { false }
+
+    func notifyWhenInteractionEnds(_ handler: @escaping (UIViewControllerTransitionCoordinatorContext) -> Void) {}
+
+    func notifyWhenInteractionChanges(_ handler: @escaping (UIViewControllerTransitionCoordinatorContext) -> Void) {}
 }
