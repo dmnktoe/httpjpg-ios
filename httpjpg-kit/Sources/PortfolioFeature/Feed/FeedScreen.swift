@@ -5,6 +5,8 @@ import Tokens
 
 struct FeedScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.viewportWidth) private var viewportWidth
+    @Environment(\.viewportHeight) private var viewportHeight
     @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.pageTheme) private var theme
 
@@ -111,6 +113,9 @@ struct FeedScreen: View {
                                     FeedPostView(post: post)
                                 }
                             }
+                            .frame(maxWidth: listWidth)
+                            .frame(maxWidth: .infinity)
+                            .environment(\.viewportWidth, listWidth)
                         case .grid:
                             grid(model)
                         }
@@ -145,6 +150,12 @@ struct FeedScreen: View {
             layoutName = (layout == .list ? FeedLayout.grid : FeedLayout.list).rawValue
         }
         Telemetry.signal("feed.layout.changed", parameters: ["layout": layoutName])
+    }
+
+    private var listWidth: CGFloat {
+        let readingWidth = BlokContainerSize.maxWidthPoints(for: "sm") ?? viewportWidth
+        let portraitPostWidth = viewportHeight * PostBlok.Format.portraitAspectRatio
+        return min(viewportWidth, readingWidth, portraitPostWidth)
     }
 
     private func loadMore(_ model: FeedModel) -> some View {
