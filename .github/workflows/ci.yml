@@ -197,12 +197,15 @@ jobs:
           mkdir -p build/duo
           xcrun simctl boot "$DUO_UDID" || true
           xcrun simctl bootstatus "$DUO_UDID" -b
-          xcrun simctl io "$DUO_UDID" screenConfig 2>&1 || true
           xcrun simctl install "$DUO_UDID" "$APP_PATH"
           xcrun simctl launch "$DUO_UDID" com.yl33ly.httpjpg
           sleep 25
           # The Duo has two displays and simctl will not pick one: 1 is the cover, 3 the inner.
+          # Powering the cover off and the inner on stands in for unfolding.
           xcrun simctl io "$DUO_UDID" screenshot --display=1 build/duo/cover.png || true
+          xcrun simctl io "$DUO_UDID" screenConfig --display=1 power off || true
+          xcrun simctl io "$DUO_UDID" screenConfig --display=3 power on || true
+          sleep 10
           xcrun simctl io "$DUO_UDID" screenshot --display=3 build/duo/inner.png || true
           ls -la build/duo
 
