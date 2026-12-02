@@ -34,17 +34,18 @@ struct FeedScreen: View {
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Button(action: toggleLayout) {
-                            Image(systemName: layout == .list ? "square.grid.3x3" : "rectangle.grid.1x2")
-                                .contentTransition(.symbolEffect(.replace))
+                            Label(
+                                layout == .list ? "Show as grid" : "Show as list",
+                                systemImage: layout == .list ? "square.grid.3x3" : "rectangle.grid.1x2"
+                            )
+                            .contentTransition(.symbolEffect(.replace))
                         }
                         .toolbarGlassButton(nil, fallback: .control(theme))
-                        .accessibilityLabel(layout == .list ? "Show as grid" : "Show as list")
 
                         Button(action: compose) {
-                            Image(systemName: "plus")
+                            Label("New post", systemImage: "plus")
                         }
                         .toolbarGlassButton(nil, fallback: .control(theme))
-                        .accessibilityLabel("New post")
                         .accessibilityHint(app.feedSession.isSignedIn ? "" : "Asks for the publish token first")
                     }
                 }

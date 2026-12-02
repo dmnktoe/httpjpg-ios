@@ -77,11 +77,10 @@ struct FeedPostEditSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: cancel) {
-                        Image(systemName: "xmark")
+                        Label("Cancel", systemImage: "xmark")
                     }
                     .toolbarGlassButton(nil, fallback: .control(theme))
                     .disabled(isSaving)
-                    .accessibilityLabel("Cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isSaving {
@@ -89,11 +88,10 @@ struct FeedPostEditSheet: View {
                             .foregroundStyle(theme.foreground)
                     } else {
                         Button(action: save) {
-                            Image(systemName: "checkmark")
+                            Label("Save", systemImage: "checkmark")
                         }
                         .toolbarGlassButton(saveAccent, fallback: .control(theme, accent: saveAccent, onAccent: Palette.white))
                         .disabled(!canSave)
-                        .accessibilityLabel("Save")
                         .accessibilityHint(isTooLong ? "The caption is too long" : "")
                     }
                 }

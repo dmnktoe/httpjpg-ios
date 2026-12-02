@@ -58,11 +58,10 @@ struct WorkDetailScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
+                    Label("Back", systemImage: "chevron.left")
                 }
                 .toolbarGlassButton(chromeTint, fallback: orbTint)
                 .disabled(imageViewerHeld)
-                .accessibilityLabel("Back")
             }
 
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -116,29 +115,26 @@ struct WorkDetailScreen: View {
             Button {
                 app.openAskSearch()
             } label: {
-                Image(systemName: "magnifyingglass")
+                Label("Search", systemImage: "magnifyingglass")
             }
             .toolbarGlassButton(chromeTint, fallback: orbTint)
             .disabled(imageViewerHeld)
-            .accessibilityLabel("Search")
             .accessibilityHint("Opens search and ask")
         }
 
         if let url = externalPreviewURL {
             Button { openURL(url) } label: {
-                Image(systemName: "safari")
+                Label("Open external preview", systemImage: "safari")
             }
             .toolbarGlassButton(chromeTint, fallback: orbTint)
             .disabled(imageViewerHeld)
-            .accessibilityLabel("Open external preview")
         }
 
         ShareLink(item: shareURL) {
-            Image(systemName: "square.and.arrow.up")
+            Label("Share", systemImage: "square.and.arrow.up")
         }
         .toolbarGlassButton(chromeTint, fallback: orbTint)
         .disabled(imageViewerHeld)
-        .accessibilityLabel("Share")
     }
 
     private var headerTheme: PageTheme {

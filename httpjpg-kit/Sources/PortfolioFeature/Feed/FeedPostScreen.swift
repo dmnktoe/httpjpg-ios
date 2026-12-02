@@ -44,9 +44,8 @@ struct FeedPostScreen: View {
                                 isConfirmingDelete = true
                             }
                         } label: {
-                            Image(systemName: "ellipsis")
+                            Label("Post options", systemImage: "ellipsis")
                         }
-                        .accessibilityLabel("Post options")
                     }
                 }
             }
