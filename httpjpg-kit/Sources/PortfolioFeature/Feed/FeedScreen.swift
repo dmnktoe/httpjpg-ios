@@ -13,6 +13,7 @@ struct FeedScreen: View {
     @State private var isSigningIn = false
     @State private var composesAfterSignIn = false
     @State private var composer: ComposerLaunch?
+    @State private var foldPostID: String?
     @AppStorage("feed.layout") private var layoutName = FeedLayout.list.rawValue
     @Namespace private var zoom
 
@@ -88,7 +89,13 @@ struct FeedScreen: View {
         case .idle, .loading:
             LoadingState(label: "feed")
         case .loaded:
-            list(model)
+            FoldReader { fold in
+                if let fold, !model.posts.isEmpty {
+                    FeedFoldView(model: model, fold: fold, selection: $foldPostID)
+                } else {
+                    list(model)
+                }
+            }
         }
     }
 

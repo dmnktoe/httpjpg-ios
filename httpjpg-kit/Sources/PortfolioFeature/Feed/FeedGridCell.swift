@@ -5,12 +5,11 @@ import Tokens
 
 struct FeedGridCell: View {
     let post: FeedPost
+    var columns: CGFloat = 3
 
     @Environment(\.pageTheme) private var theme
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.displayScale) private var displayScale
-
-    private static let columns: CGFloat = 3
 
     var body: some View {
         Color.clear
@@ -63,7 +62,7 @@ struct FeedGridCell: View {
     }
 
     private var tileWidth: CGFloat {
-        viewportWidth / Self.columns
+        viewportWidth / columns
     }
 
     @ViewBuilder
