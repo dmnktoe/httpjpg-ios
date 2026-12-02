@@ -21,6 +21,28 @@ final class DesignSystemSnapshotTests: XCTestCase {
         assertSnapshot(of: host(selected, size: CGSize(width: 320, height: 80)), as: Self.image, named: "tag-chip-selected")
     }
 
+    func testAWrappedHeadlineKeepsItsInkInsideItsFrame() {
+        let view = VStack(alignment: .leading, spacing: 0) {
+            Text("+++ on air again +++")
+                .font(.system(size: 12, design: .monospaced))
+            Headline("outlet label + outlet radio — te3shay mix", level: .one)
+                .background(Palette.primary.s500.opacity(0.25))
+            Text("In spring 2023 we ran a temporary showroom.")
+                .font(.system(size: 14))
+        }
+        .padding(Spacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PageTheme.light.background)
+        .environment(\.pageTheme, .light)
+        .environment(\.viewportWidth, 320)
+
+        assertSnapshot(
+            of: host(view, size: CGSize(width: 320, height: 360)),
+            as: Self.image,
+            named: "headline-wrapped"
+        )
+    }
+
     func testHeadlineLevels() {
         let view = VStack(alignment: .leading, spacing: Spacing.s3) {
             Headline("httpjpg", level: .one)
