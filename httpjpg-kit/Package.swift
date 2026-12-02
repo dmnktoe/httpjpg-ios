@@ -39,6 +39,7 @@ let package = Package(
                 .product(name: "SVGView", package: "SVGView", condition: .when(platforms: [.iOS])),
                 .product(name: "BorderBeam", package: "border-beam-ios", condition: .when(platforms: [.iOS])),
             ],
+            resources: [.copy("Resources/Loader")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
@@ -107,7 +108,13 @@ let package = Package(
         ),
         .testTarget(
             name: "PortfolioFeatureTests",
-            dependencies: ["PortfolioFeature", "StoryblokCore", "WidgetFeature"],
+            dependencies: [
+                "PortfolioFeature",
+                "StoryblokCore",
+                "Tokens",
+                "WidgetFeature",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

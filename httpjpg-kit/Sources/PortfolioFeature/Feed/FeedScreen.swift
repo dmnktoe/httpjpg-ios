@@ -150,11 +150,18 @@ struct FeedScreen: View {
         Button {
             Task { await model.loadMore() }
         } label: {
-            Text(model.isLoadingMore ? "[ loading … ]" : "[ load more ]")
-                .font(Typography.mono(Typography.Size.sm))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.s3)
-                .contentShape(Rectangle())
+            HStack(spacing: Spacing.s2) {
+                if model.isLoadingMore {
+                    Throbber(size: .sm, label: nil)
+                    Text("loading …")
+                } else {
+                    Text("[ load more ]")
+                }
+            }
+            .font(Typography.mono(Typography.Size.sm))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.s3)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(model.isLoadingMore)

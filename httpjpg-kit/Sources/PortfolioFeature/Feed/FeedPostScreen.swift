@@ -9,6 +9,7 @@ struct FeedPostScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pageTheme) private var theme
 
     @State private var isEditing = false
     @State private var isConfirmingDelete = false
@@ -33,14 +34,20 @@ struct FeedPostScreen: View {
         .toolbar {
             if post != nil, app.feedSession.isSignedIn {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("edit caption") { isEditing = true }
-                        Button("delete post", role: .destructive) { isConfirmingDelete = true }
-                    } label: {
-                        Image(systemName: "ellipsis")
+                    if isDeleting {
+                        Throbber(size: .sm, label: "Deleting")
+                            .foregroundStyle(theme.foreground)
+                    } else {
+                        Menu {
+                            Button("edit caption", systemImage: "pencil") { isEditing = true }
+                            Button("delete post", systemImage: "trash", role: .destructive) {
+                                isConfirmingDelete = true
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                        }
+                        .accessibilityLabel("Post options")
                     }
-                    .disabled(isDeleting)
-                    .accessibilityLabel("Post options")
                 }
             }
         }
@@ -50,7 +57,11 @@ struct FeedPostScreen: View {
                     post: post,
                     api: api,
                     onSaved: { caption in app.feed.replace(post.with(blok: post.blok.with(caption: caption))) },
-                    onTokenRefused: { app.feedSession.signOut() }
+                    onTokenRefused: { app.feedSession.signOut() },
+                    onDelete: {
+                        isEditing = false
+                        delete()
+                    }
                 )
             }
         }

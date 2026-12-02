@@ -101,6 +101,34 @@ final class DesignSystemSnapshotTests: XCTestCase {
         )
     }
 
+    func testThrobberHoldsAFrameInTheForegroundColour() {
+        let view = VStack(spacing: 0) {
+            throbbers(.light)
+            throbbers(.dark)
+        }
+
+        assertSnapshot(
+            of: host(view, size: CGSize(width: 320, height: 128)),
+            as: Self.image,
+            named: "throbber-frames"
+        )
+    }
+
+    private func throbbers(_ theme: PageTheme) -> some View {
+        HStack(spacing: Spacing.s4) {
+            Throbber(size: .md, label: nil, pinnedFrame: Throbber.stillFrame)
+            Throbber(size: .md, label: nil, pinnedFrame: 10)
+                .foregroundStyle(Palette.primary.s500)
+            Throbber(size: .sm, label: nil, pinnedFrame: Throbber.stillFrame)
+            Throbber(size: .sm, label: nil, pinnedFrame: 4)
+        }
+        .padding(Spacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(theme.foreground)
+        .background(theme.background)
+        .environment(\.pageTheme, theme)
+    }
+
     private func chip(selected: Bool) -> some View {
         TagChip("design", isSelected: selected, count: 4)
             .padding(Spacing.s4)
