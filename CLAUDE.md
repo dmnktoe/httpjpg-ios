@@ -87,6 +87,11 @@ Steps 1–4 happen in the **web repo**; only step 5 is here:
 Then run `npm run check:bloks` (needs a checkout of the web repo — see the
 script header). CI runs it against the real schemas on every push.
 
+## Tabs and player
+
+- **Native tab bar.** `RootView` is a system `TabView` inside `SidebarContainer`. Each `AppModel.Tab` has its brand word as title, an SF Symbol, and its plain name for VoiceOver. The bar wears the open project's accent (`chromeAccentToken`) while the screens keep the default tint. From iOS 26 it minimises on scroll. A tap on the selected tab pops to the root or scrolls to the top (`AppModel.select(tab:)`). On an iPhone Duo the system stands the bar on the side by itself.
+- Screens pad their last item by `Spacing.s4` only: the tab bar and the accessory inset the safe area themselves.
+
 ## Feed
 
 The feed is the `post` stories in Storyblok's `feed/` folder — photo dumps and tracks, published from this app's composer. The web repo owns the schema and the publishing routes; see its `AGENTS.md` ("Feed").

@@ -10,7 +10,6 @@ struct FeedFoldView: View {
     @Binding var selection: String?
 
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.pageTheme) private var theme
     @Environment(\.displayScale) private var displayScale
 
@@ -67,7 +66,7 @@ struct FeedFoldView: View {
                 FeedPostView(post: post)
                     .id(post.id)
                     .padding(.top, Spacing.s4)
-                    .padding(.bottom, bottomBarClearance)
+                    .padding(.bottom, Spacing.s4)
             }
             .hiddenScrollEdges(.top)
             .frame(width: pageWidth)
@@ -140,7 +139,7 @@ struct FeedFoldView: View {
             .scrollBounceBehavior(.basedOnSize)
             navigator
         }
-        .padding(.bottom, bottomBarClearance)
+        .padding(.bottom, Spacing.s4)
         .contentShape(Rectangle())
         .simultaneousGesture(swipe)
         .animation(Motion.stateChange, value: post.id)
@@ -190,7 +189,7 @@ struct FeedFoldView: View {
                     .accessibilityAddTraits(item.id == post.id ? .isSelected : [])
                 }
             }
-            .padding(.bottom, bottomBarClearance)
+            .padding(.bottom, Spacing.s4)
         }
         .hiddenScrollEdges(.top)
     }

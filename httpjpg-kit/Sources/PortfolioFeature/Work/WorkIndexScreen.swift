@@ -8,7 +8,6 @@ struct WorkIndexScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.displayScale) private var displayScale
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.pageTheme) private var theme
 
     var body: some View {
@@ -68,7 +67,7 @@ struct WorkIndexScreen: View {
                     }
                 }
                 .padding(.horizontal, PageLayout.gutter)
-                .padding(.bottom, bottomBarClearance)
+                .padding(.bottom, Spacing.s4)
                 .scrollToTopAnchor()
             }
             .softScrollEdges()

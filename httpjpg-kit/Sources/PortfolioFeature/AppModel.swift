@@ -15,19 +15,11 @@ public final class AppModel {
 
         public var id: String { rawValue }
 
-        public var label: String {
+        public var systemImage: String {
             switch self {
-            case .work: return "🎀 ୧ꔛꗃ˖ աօʀӄ"
-            case .feed: return "📷 ⋆.˚ ƒєє∂"
-            case .info: return "👊🐯  ᶤⓝƒ𝓸"
-            }
-        }
-
-        public var symbol: String {
-            switch self {
-            case .work: return "🎀"
-            case .feed: return "📷"
-            case .info: return "👊🐯"
+            case .work: return "rectangle.stack"
+            case .feed: return "camera.aperture"
+            case .info: return "person.crop.circle"
             }
         }
 
@@ -49,11 +41,7 @@ public final class AppModel {
     }
 
     public let client: ContentClient
-    public var selectedTab: Tab = .work {
-        didSet { visitedTabs.insert(selectedTab) }
-    }
-
-    private(set) var visitedTabs: Set<Tab> = [.work]
+    public var selectedTab: Tab = .work
 
     public var workPath: [WorkRoute] = []
 
@@ -285,7 +273,7 @@ public final class AppModel {
         }
     }
 
-    // The bottom bar sits outside the navigation stacks, so it never sees the
+    // The tab bar sits outside the navigation stacks, so it never sees the
     // chromeAccent a work detail sets; it repeats that screen's lookup instead.
     var chromeAccentToken: String? {
         guard selectedTab == .work, let route = workPath.last else { return nil }

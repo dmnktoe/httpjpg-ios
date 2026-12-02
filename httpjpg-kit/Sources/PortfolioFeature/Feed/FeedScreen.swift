@@ -7,7 +7,6 @@ struct FeedScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.viewportHeight) private var viewportHeight
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.pageTheme) private var theme
 
     @State private var isSigningIn = false
@@ -135,7 +134,7 @@ struct FeedScreen: View {
                         }
                     }
                     .padding(.top, Spacing.s4)
-                    .padding(.bottom, bottomBarClearance)
+                    .padding(.bottom, Spacing.s4)
                     .scrollToTopAnchor()
                 }
                 .hiddenScrollEdges(.top)

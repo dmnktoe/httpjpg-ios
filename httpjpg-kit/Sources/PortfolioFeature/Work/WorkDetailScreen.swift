@@ -29,7 +29,6 @@ struct WorkDetailScreen: View {
     let route: WorkRoute
 
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
 
@@ -216,7 +215,7 @@ struct WorkDetailScreen: View {
                 }
             }
             .padding(.top, Spacing.s6)
-            .padding(.bottom, bottomBarClearance)
+            .padding(.bottom, Spacing.s4)
         }
         .softScrollEdges()
     }
