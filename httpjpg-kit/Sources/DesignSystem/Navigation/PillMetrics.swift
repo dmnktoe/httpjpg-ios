@@ -27,5 +27,13 @@ public enum PillMetrics {
 
     public static let scrubStretch: CGFloat = 1.04
 
+    // A standing bar's segments are capsules as wide as the bar inside its inset, so the selection's
+    // round ends sit concentric in the bar's.
+    public static let railSegmentWidth: CGFloat = Spacing.s14
+
+    public static let railSegmentHeight: CGFloat = Spacing.s16
+
+    public static let railWidth: CGFloat = railSegmentWidth + tabInset * 2
+
     public static let tapSlop: CGFloat = Spacing.s2
 }

@@ -26,8 +26,14 @@ struct TabPillBar: View {
             onSelect: onSelect,
             label: { tab in
                 if axis == .vertical {
-                    Text(tab.symbol)
-                        .font(Typography.mono(Typography.Size.xl))
+                    VStack(spacing: Spacing.s1) {
+                        Text(tab.symbol)
+                            .font(Typography.mono(Typography.Size.lg))
+                        ScrambleText(tab.word, isActive: tab == selection, alignment: .center) { text in
+                            Text(text)
+                                .font(Typography.mono(Typography.Size.xs))
+                        }
+                    }
                 } else {
                     ScrambleText(tab.label, isActive: tab == selection, alignment: .center) { text in
                         Text(text)
@@ -39,7 +45,7 @@ struct TabPillBar: View {
         )
         .animation(Motion.stateChange, value: accent)
         .padding(.horizontal, axis == .horizontal ? PageLayout.gutter : 0)
-        .padding(.bottom, Spacing.s2 + safeAreaBottom)
+        .padding(.bottom, axis == .horizontal ? Spacing.s2 + safeAreaBottom : 0)
         .accessibilityLabel("Sections")
     }
 

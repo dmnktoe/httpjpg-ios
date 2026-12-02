@@ -68,10 +68,6 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
         axis == .horizontal ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
     }
 
-    private var segmentPadding: CGFloat {
-        axis == .horizontal ? PillMetrics.horizontalPadding : PillMetrics.compactHorizontalPadding
-    }
-
     // The finger leads, like the system tab bar's lens: selection follows a touch, commits on release.
     private var highlighted: Item {
         scrubbed ?? selection
@@ -85,13 +81,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
         let isHighlighted = item == highlighted
         let isSelected = item == selection
 
-        return label(item)
-            .lineLimit(1)
-            .minimumScaleFactor(PillMetrics.labelScaleFloor)
-            .frame(height: PillMetrics.labelHeight)
-            .padding(.horizontal, segmentPadding)
-            .padding(.vertical, PillMetrics.verticalPadding - PillMetrics.tabInset)
-            .frame(maxWidth: axis == .vertical ? .infinity : nil)
+        return sized(label(item))
             .foregroundStyle(isHighlighted ? selectedTint.label : theme.foreground)
             .opacity(isHighlighted ? 1 : Opacities.muted)
             .background {
@@ -113,6 +103,21 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
             .accessibilityLabel(accessibilityName(item))
             .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
             .accessibilityAction { onSelect(item) }
+    }
+
+    @ViewBuilder
+    private func sized(_ label: Label) -> some View {
+        let fitted = label
+            .lineLimit(1)
+            .minimumScaleFactor(PillMetrics.labelScaleFloor)
+        if axis == .vertical {
+            fitted.frame(width: PillMetrics.railSegmentWidth, height: PillMetrics.railSegmentHeight)
+        } else {
+            fitted
+                .frame(height: PillMetrics.labelHeight)
+                .padding(.horizontal, PillMetrics.horizontalPadding)
+                .padding(.vertical, PillMetrics.verticalPadding - PillMetrics.tabInset)
+        }
     }
 
     private var scrub: some Gesture {

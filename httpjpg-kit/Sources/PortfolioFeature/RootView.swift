@@ -42,7 +42,7 @@ public struct RootView: View {
                         }
                         .overlay(alignment: edge == .leading ? .bottomLeading : .bottomTrailing) {
                             if let edge {
-                                sideTabBar(column: edge == .leading ? insets.leading : insets.trailing)
+                                sideTabBar(column: edge == .leading ? insets.leading : insets.trailing, bottom: insets.bottom)
                             }
                         }
                         .background(theme.background)
@@ -118,12 +118,13 @@ public struct RootView: View {
         .animation(Motion.navigate, value: player.track)
     }
 
-    private func sideTabBar(column: CGFloat) -> some View {
-        let fitsColumn = column >= Self.sideColumnMinimum
+    // Centred in the system's column and as far off the bottom as off the sides, so the bar follows
+    // the display's rounded corner instead of sitting in it.
+    private func sideTabBar(column: CGFloat, bottom: CGFloat) -> some View {
+        let margin = column >= PillMetrics.railWidth ? (column - PillMetrics.railWidth) / 2 : PageLayout.gutter
         return tabPillBar(axis: .vertical)
-            .fixedSize(horizontal: true, vertical: false)
-            .frame(width: fitsColumn ? column : nil)
-            .padding(.horizontal, fitsColumn ? 0 : PageLayout.gutter)
+            .padding(.horizontal, margin)
+            .padding(.bottom, max(margin, bottom))
     }
 
     private func tabPillBar(axis: Axis) -> some View {
@@ -135,8 +136,6 @@ public struct RootView: View {
             onSelect: { model.select(tab: $0) }
         )
     }
-
-    private static let sideColumnMinimum = Spacing.s14
 
     private var content: some View {
         TabSwitcher(

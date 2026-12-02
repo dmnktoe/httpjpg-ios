@@ -31,6 +31,14 @@ public final class AppModel {
             }
         }
 
+        public var word: String {
+            switch self {
+            case .work: return "աօʀӄ"
+            case .feed: return "ƒєє∂"
+            case .info: return "ᶤⓝƒ𝓸"
+            }
+        }
+
         public var accessibilityLabel: String {
             switch self {
             case .work: return "Work"
