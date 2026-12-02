@@ -8,14 +8,14 @@ final class RelatedWorkTests: XCTestCase {
         let neighbours = RelatedWork.neighbours(
             id: current.id,
             tagValues: current.tagValues,
-            in: [current, item("kiosk", tags: ["swift"])]
+            in: [current, item("kiosk", tags: ["development"])]
         )
         XCTAssertTrue(neighbours.isEmpty)
     }
 
     func testScoresByTheRarityOfSharedTags() {
-        let current = item("atlas", tags: ["swift", "web"])
-        let rareTwin = item("shader", tags: ["swift"])
+        let current = item("atlas", tags: ["development", "web"])
+        let rareTwin = item("shader", tags: ["development"])
         let matches = RelatedWork.neighbours(
             id: current.id,
             tagValues: current.tagValues,
@@ -29,7 +29,7 @@ final class RelatedWorkTests: XCTestCase {
             ]
         )
         XCTAssertEqual(matches.first?.item.slug, "shader")
-        XCTAssertEqual(matches.first?.sharedTags, ["Swift"])
+        XCTAssertEqual(matches.first?.sharedTags, ["Development"])
         XCTAssertEqual(matches.count, 3)
         XCTAssertTrue(
             matches.dropFirst().allSatisfy { $0.sharedTags == ["Web"] },
@@ -38,9 +38,9 @@ final class RelatedWorkTests: XCTestCase {
     }
 
     func testSkipsUnlistedWork() {
-        let current = item("atlas", tags: ["swift"])
-        let hidden = item("secret", tags: ["swift"], isListedInApp: false)
-        let shown = item("kiosk", tags: ["swift"])
+        let current = item("atlas", tags: ["development"])
+        let hidden = item("secret", tags: ["development"], isListedInApp: false)
+        let shown = item("kiosk", tags: ["development"])
         let matches = RelatedWork.neighbours(
             id: current.id,
             tagValues: current.tagValues,
@@ -50,8 +50,8 @@ final class RelatedWorkTests: XCTestCase {
     }
 
     func testCapsTheStripAtThree() {
-        let current = item("atlas", tags: ["swift"])
-        let pool = (0..<6).map { item("w\($0)", tags: ["swift"]) }
+        let current = item("atlas", tags: ["development"])
+        let pool = (0..<6).map { item("w\($0)", tags: ["development"]) }
         let matches = RelatedWork.neighbours(
             id: current.id,
             tagValues: current.tagValues,

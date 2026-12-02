@@ -3,10 +3,7 @@ import Foundation
 public struct WorkTopicTag: Hashable, Sendable {
     public enum Group: String, Sendable, CaseIterable {
         case discipline
-        case language
-        case framework
         case platform
-        case tooling
         case kind
     }
 
@@ -15,80 +12,21 @@ public struct WorkTopicTag: Hashable, Sendable {
     public let group: Group
 
     public static let catalog: [WorkTopicTag] = [
-        .discipline("frontend", "Frontend"),
-        .discipline("backend", "Backend"),
-        .discipline("full-stack", "Full Stack"),
+        .discipline("development", "Development"),
         .discipline("ui-design", "UI Design"),
-        .discipline("ux-design", "UX Design"),
-        .discipline("art-direction", "Art Direction"),
         .discipline("branding", "Branding"),
-        .discipline("typography", "Typography"),
-        .discipline("editorial", "Editorial"),
-        .discipline("motion", "Motion"),
-        .discipline("3d", "3D"),
+        .discipline("typography", "Typography & Editorial"),
         .discipline("illustration", "Illustration"),
-        .discipline("photography", "Photography"),
-        .discipline("sound-design", "Sound Design"),
-        .discipline("accessibility", "Accessibility"),
-        .discipline("performance", "Performance"),
-
-        .language("typescript", "TypeScript"),
-        .language("javascript", "JavaScript"),
-        .language("swift", "Swift"),
-        .language("python", "Python"),
-        .language("php", "PHP"),
-        .language("rust", "Rust"),
-        .language("go", "Go"),
-        .language("css", "CSS"),
-        .language("html", "HTML"),
-        .language("sql", "SQL"),
-        .language("shell", "Shell"),
-        .language("glsl", "GLSL"),
-
-        .framework("react", "React"),
-        .framework("next-js", "Next.js"),
-        .framework("react-native", "React Native"),
-        .framework("swiftui", "SwiftUI"),
-        .framework("node-js", "Node.js"),
-        .framework("astro", "Astro"),
-        .framework("vue", "Vue"),
-        .framework("svelte", "Svelte"),
-        .framework("tailwind-css", "Tailwind CSS"),
-        .framework("panda-css", "Panda CSS"),
-        .framework("three-js", "Three.js"),
-        .framework("gsap", "GSAP"),
-        .framework("framer-motion", "Framer Motion"),
+        .discipline("motion", "Motion & Sound"),
 
         .platform("web", "Web"),
         .platform("ios", "iOS"),
-        .platform("macos", "macOS"),
-        .platform("android", "Android"),
-        .platform("desktop", "Desktop"),
-        .platform("cli", "CLI"),
         .platform("print", "Print"),
         .platform("installation", "Installation"),
 
-        .tooling("figma", "Figma"),
-        .tooling("storyblok", "Storyblok"),
-        .tooling("sanity", "Sanity"),
-        .tooling("contentful", "Contentful"),
-        .tooling("vercel", "Vercel"),
-        .tooling("docker", "Docker"),
-        .tooling("postgres", "PostgreSQL"),
-        .tooling("supabase", "Supabase"),
-        .tooling("cloudflare", "Cloudflare"),
-        .tooling("github-actions", "GitHub Actions"),
-        .tooling("playwright", "Playwright"),
-        .tooling("storybook", "Storybook"),
-        .tooling("turborepo", "Turborepo"),
-        .tooling("ableton", "Ableton"),
-
         .kind("client-work", "Client Work"),
-        .kind("personal", "Personal"),
-        .kind("open-source", "Open Source"),
-        .kind("experiment", "Experiment"),
-        .kind("case-study", "Case Study"),
         .kind("collaboration", "Collaboration"),
+        .kind("open-source", "Open Source"),
         .kind("student-work", "Student Work"),
     ]
 
@@ -130,20 +68,8 @@ public struct WorkTopicTag: Hashable, Sendable {
         WorkTopicTag(value: value, label: label, group: .discipline)
     }
 
-    private static func language(_ value: String, _ label: String) -> WorkTopicTag {
-        WorkTopicTag(value: value, label: label, group: .language)
-    }
-
-    private static func framework(_ value: String, _ label: String) -> WorkTopicTag {
-        WorkTopicTag(value: value, label: label, group: .framework)
-    }
-
     private static func platform(_ value: String, _ label: String) -> WorkTopicTag {
         WorkTopicTag(value: value, label: label, group: .platform)
-    }
-
-    private static func tooling(_ value: String, _ label: String) -> WorkTopicTag {
-        WorkTopicTag(value: value, label: label, group: .tooling)
     }
 
     private static func kind(_ value: String, _ label: String) -> WorkTopicTag {

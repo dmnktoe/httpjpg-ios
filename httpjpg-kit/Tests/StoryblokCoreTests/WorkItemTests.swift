@@ -127,12 +127,12 @@ final class WorkItemTests: XCTestCase {
             tags: ["Projects"],
             content: """
             {"_uid":"w1","component":"work","title":"Atlas",
-             "tags":["swift","ios","cobol","react"]}
+             "tags":["development","ios","cobol","branding"]}
             """
         ))
         XCTAssertEqual(item.sliceTags, ["Projects"])
-        XCTAssertEqual(item.tagValues, ["swift", "react", "ios"])
-        XCTAssertEqual(item.tags, ["Swift", "React", "iOS"])
+        XCTAssertEqual(item.tagValues, ["development", "branding", "ios"])
+        XCTAssertEqual(item.tags, ["Development", "Branding", "iOS"])
     }
 
     func testMapsAccentColorFromWorkStory() throws {
