@@ -14,6 +14,7 @@ struct FeedScreen: View {
     @State private var composesAfterSignIn = false
     @State private var composer: ComposerLaunch?
     @State private var foldPostID: String?
+    @State private var unfoldsTo: String?
     @AppStorage("feed.layout") private var layoutName = FeedLayout.list.rawValue
     @Namespace private var zoom
 
@@ -92,6 +93,7 @@ struct FeedScreen: View {
             FoldReader { fold in
                 if let fold, !model.posts.isEmpty {
                     FeedFoldView(model: model, fold: fold, selection: $foldPostID)
+                        .onDisappear { unfoldsTo = foldPostID }
                 } else {
                     list(model)
                 }
@@ -101,42 +103,50 @@ struct FeedScreen: View {
 
     private func list(_ model: FeedModel) -> some View {
         ScrollToTopReader(tick: app.scrollToTopTick(for: .feed)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.s6) {
-                    FeedProfileHeader(
-                        name: app.config.authorName,
-                        avatarURL: app.config.authorAvatarURL,
-                        postCount: model.postCountLabel,
-                        ticker: FeedModel.tickerLines(from: model.posts)
-                    )
-                    if model.posts.isEmpty {
-                        AsciiState(art: Ascii.empty, label: "Nothing here yet")
-                            .frame(minHeight: 240)
-                    } else {
-                        switch layout {
-                        case .list:
-                            LazyVStack(alignment: .leading, spacing: Spacing.s10) {
-                                ForEach(model.posts) { post in
-                                    FeedPostView(post: post)
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.s6) {
+                        FeedProfileHeader(
+                            name: app.config.authorName,
+                            avatarURL: app.config.authorAvatarURL,
+                            postCount: model.postCountLabel,
+                            ticker: FeedModel.tickerLines(from: model.posts)
+                        )
+                        if model.posts.isEmpty {
+                            AsciiState(art: Ascii.empty, label: "Nothing here yet")
+                                .frame(minHeight: 240)
+                        } else {
+                            switch layout {
+                            case .list:
+                                LazyVStack(alignment: .leading, spacing: Spacing.s10) {
+                                    ForEach(model.posts) { post in
+                                        FeedPostView(post: post)
+                                    }
                                 }
+                                .frame(maxWidth: listWidth)
+                                .frame(maxWidth: .infinity)
+                                .environment(\.viewportWidth, listWidth)
+                            case .grid:
+                                grid(model)
                             }
-                            .frame(maxWidth: listWidth)
-                            .frame(maxWidth: .infinity)
-                            .environment(\.viewportWidth, listWidth)
-                        case .grid:
-                            grid(model)
-                        }
-                        if model.hasMore {
-                            loadMore(model)
+                            if model.hasMore {
+                                loadMore(model)
+                            }
                         }
                     }
+                    .padding(.top, Spacing.s4)
+                    .padding(.bottom, bottomBarClearance)
+                    .scrollToTopAnchor()
                 }
-                .padding(.top, Spacing.s4)
-                .padding(.bottom, bottomBarClearance)
-                .scrollToTopAnchor()
+                .hiddenScrollEdges(.top)
+                .refreshable { await model.load(force: true) }
+                // Opening the device again lands on the post the stage showed, not back at the top.
+                .onAppear {
+                    guard let post = unfoldsTo else { return }
+                    unfoldsTo = nil
+                    reader.scrollTo(post, anchor: .top)
+                }
             }
-            .hiddenScrollEdges(.top)
-            .refreshable { await model.load(force: true) }
         }
     }
 
