@@ -188,6 +188,7 @@ jobs:
         id: duo
         if: env.DUO_UDID != ''
         continue-on-error: true
+        timeout-minutes: 10
         shell: bash
         env:
           APP_PATH: ${{ steps.build_app.outputs.app_path }}
@@ -206,6 +207,11 @@ jobs:
             xcrun simctl io "$DUO_UDID" screenshot --display="$display" "build/duo/display-$display.png" 2>&1 || true
           done
           ls -la build/duo
+
+      - name: Shut down the iPhone Duo simulator
+        # Left booted, it starves every later build and test step past the job's timeout.
+        if: always() && env.DUO_UDID != ''
+        run: xcrun simctl shutdown "$DUO_UDID" || true
 
       - name: Upload iPhone Duo screenshots
         if: always() && steps.duo.outcome != 'skipped'
