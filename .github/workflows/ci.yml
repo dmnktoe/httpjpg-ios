@@ -195,17 +195,15 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p build/duo
-          xcrun simctl io help 2>&1 | sed -n '/screenshot/,/^$/p' || true
-          xcrun simctl help 2>&1 | grep -iE 'posture|fold|hinge|display' || true
+          xcrun simctl io help 2>&1 | sed -n '/screenConfig/,/^$/p' || true
           xcrun simctl boot "$DUO_UDID" || true
           xcrun simctl bootstatus "$DUO_UDID" -b
           xcrun simctl install "$DUO_UDID" "$APP_PATH"
           xcrun simctl launch "$DUO_UDID" com.yl33ly.httpjpg
           sleep 25
-          xcrun simctl io "$DUO_UDID" screenshot build/duo/default.png
-          for display in internal external 1 2 3; do
-            xcrun simctl io "$DUO_UDID" screenshot --display="$display" "build/duo/display-$display.png" 2>&1 || true
-          done
+          # The Duo has two displays and simctl will not pick one: 1 is the cover, 3 the inner.
+          xcrun simctl io "$DUO_UDID" screenshot --display=1 build/duo/cover.png || true
+          xcrun simctl io "$DUO_UDID" screenshot --display=3 build/duo/inner.png || true
           ls -la build/duo
 
       - name: Shut down the iPhone Duo simulator
