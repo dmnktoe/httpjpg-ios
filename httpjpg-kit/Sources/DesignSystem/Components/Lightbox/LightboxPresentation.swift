@@ -17,7 +17,6 @@ private struct LightboxPresentation: ViewModifier {
             .fullScreenCover(isPresented: isPresented) {
                 Lightbox(controller: controller)
                     .chromeAccent(accent, onAccent: onAccent)
-                    // Clear, so the page stays behind the image while it is dragged away.
                     .presentationBackground(.clear)
             }
             .preference(key: ImageViewerHeldKey.self, value: controller.isHeld)

@@ -6,7 +6,6 @@ enum LightboxPaging {
         return min(max(index, 0), count - 1)
     }
 
-    // Steps wrap like the web's prev/next; the finger-driven pager stops at the ends.
     static func step(_ index: Int, by offset: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
         let wrapped = (clamp(index, count: count) + offset) % count
@@ -26,7 +25,6 @@ enum LightboxPaging {
         return result
     }
 
-    // The first occurrence wins, as on the web, so a repeated asset opens where it first appears.
     static func gallery(_ items: [LightboxItem], opening id: String) -> (items: [LightboxItem], index: Int)? {
         var seen = Set<String>()
         let unique = items.filter { seen.insert($0.id).inserted }

@@ -3,7 +3,6 @@ import SwiftUI
 public struct LightboxItem: Identifiable, Equatable {
     public let id: String
     public let url: URL?
-    // The rendition already on screen: shown at once, and what the opening flight carries.
     public let placeholderURL: URL?
     public let aspectRatio: CGFloat?
     public let accessibilityText: String?

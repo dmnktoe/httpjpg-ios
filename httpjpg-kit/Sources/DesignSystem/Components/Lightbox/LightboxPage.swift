@@ -22,7 +22,6 @@ final class LightboxPage: UIView, UIScrollViewDelegate {
         scrollView.minimumZoomScale = 1
         scrollView.maximumZoomScale = LightboxGeometry.maximumZoom
         scrollView.bouncesZoom = true
-        // Without bounce a picture at rest cannot scroll, so its pan leaves vertical drags to the dismissal.
         scrollView.alwaysBounceHorizontal = false
         scrollView.alwaysBounceVertical = false
         scrollView.showsHorizontalScrollIndicator = false

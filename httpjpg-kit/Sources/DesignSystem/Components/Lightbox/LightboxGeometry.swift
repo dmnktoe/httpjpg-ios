@@ -23,12 +23,10 @@ enum LightboxGeometry {
         )
     }
 
-    // A filled source shows a crop, so the flight lands on its whole frame; a fitted one letterboxes.
     static func sourceImageRect(_ frame: CGRect, aspectRatio: CGFloat, fills: Bool) -> CGRect {
         fills ? frame : fittedRect(aspectRatio: aspectRatio, in: frame)
     }
 
-    // Enough to fill the screen, so a landscape picture loses its bars, but never less than 2×.
     static func doubleTapZoom(fitted: CGSize, in bounds: CGSize, maximum: CGFloat) -> CGFloat {
         guard fitted.width > 0, fitted.height > 0 else { return 1 }
         let filling = max(bounds.width / fitted.width, bounds.height / fitted.height)

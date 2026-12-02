@@ -75,7 +75,6 @@ struct FeedPostView: View {
         images[min(index, images.count - 1)]
     }
 
-    // Videos stay in the frame: the lightbox only pages through pictures.
     private var pictures: [PostImageBlok] {
         images.filter { $0.filename != nil }
     }
@@ -86,7 +85,6 @@ struct FeedPostView: View {
         lightbox.open(pictures.map { lightboxItem($0) }, at: position)
     }
 
-    // The carousel turns along behind the lightbox, so closing lands on the picture last shown.
     private func followLightbox(to position: Int) {
         guard lightbox.isPresented,
               lightbox.items.indices.contains(position),

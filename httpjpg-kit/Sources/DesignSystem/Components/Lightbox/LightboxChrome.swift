@@ -48,7 +48,6 @@ struct LightboxChrome: View {
             .accessibilityLabel(LightboxPaging.accessibilityCounter(position: position, count: count))
     }
 
-    // The web's `below` credit: the rotated inline ones fight a picture shown whole.
     private var credit: some View {
         CopyrightLabel(copyright, source: copyrightSource, position: .below)
             .foregroundStyle(Palette.white)

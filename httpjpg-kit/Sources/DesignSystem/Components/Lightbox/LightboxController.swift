@@ -29,7 +29,6 @@ public final class LightboxController {
 
     var hiddenItemID: String? { isSourceHidden ? currentItem?.id : nil }
 
-    /// Opens at `item` inside the gallery collected by `lightboxGallery()`, or on its own without one.
     public func open(_ item: LightboxItem) {
         if let opening = LightboxPaging.gallery(gallery, opening: item.id) {
             open(opening.items, at: opening.index)
@@ -47,7 +46,6 @@ public final class LightboxController {
         isDragging = false
         isChromeVisible = true
         isSourceHidden = false
-        // The stage flies the image out of its thumbnail itself; a sliding cover would fight it.
         Self.withoutAnimation { isPresented = true }
     }
 
@@ -80,7 +78,6 @@ public final class LightboxController {
 
     func finishClose() {
         isSourceHidden = false
-        // The thumbnail comes back under the landed image first, so removing the cover cannot flash a gap.
         DispatchQueue.main.async { [weak self] in
             self?.endPresentation()
         }
@@ -120,7 +117,6 @@ public final class LightboxController {
         }
     }
 
-    // Toolbar taps right after a cover goes away land on a page that is still dismissing it.
     private static let settleDelay: Duration = .milliseconds(400)
 
     private static func withoutAnimation(_ body: () -> Void) {

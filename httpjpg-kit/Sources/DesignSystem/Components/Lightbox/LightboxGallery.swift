@@ -1,7 +1,6 @@
 import SwiftUI
 
 public extension View {
-    /// Pages every `lightboxSource` image below it, in page order, in one lightbox.
     func lightboxGallery() -> some View {
         modifier(LightboxGallery())
     }

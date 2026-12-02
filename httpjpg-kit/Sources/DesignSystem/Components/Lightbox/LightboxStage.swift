@@ -19,7 +19,6 @@ struct LightboxStageView: UIViewRepresentable {
     }
 }
 
-// UIKit owns every gesture here: SwiftUI cannot hand a drag between a pager, a zoomed picture and a dismissal.
 final class LightboxStage: UIView, UIScrollViewDelegate {
     weak var controller: LightboxController?
     var reduceMotion = false
@@ -66,7 +65,6 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
         pager.contentInsetAdjustmentBehavior = .never
         pager.backgroundColor = .clear
         pager.alpha = 0
-        // Only paged while open: a page turned mid-flight would leave the flying image nowhere to land.
         pager.isScrollEnabled = false
         pager.delegate = self
         addSubview(pager)
@@ -114,7 +112,6 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
 
         if !hasStartedOpening {
             hasStartedOpening = true
-            // Nothing is drawn yet and the thumbnail still shows through, so a turn later costs nothing.
             DispatchQueue.main.async { [weak self] in
                 self?.beginOpening()
             }
@@ -189,7 +186,6 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
         }
     }
 
-    // Bounds and center rather than frame: a page being dragged carries a transform.
     private func place(_ page: LightboxPage, at position: Int) {
         page.bounds = CGRect(origin: .zero, size: bounds.size)
         page.center = CGPoint(x: CGFloat(position) * pageWidth + pageWidth / 2, y: bounds.height / 2)

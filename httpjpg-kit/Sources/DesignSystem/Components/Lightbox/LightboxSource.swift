@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 
 public extension View {
-    /// Marks the thumbnail the lightbox flies out of and back into. It hides while its image is open.
     func lightboxSource(id: String, in controller: LightboxController?) -> some View {
         modifier(LightboxSource(id: id, controller: controller))
     }
@@ -23,7 +22,6 @@ private struct LightboxSource: ViewModifier {
     }
 }
 
-// A UIView is asked for its window frame only when the lightbox opens or closes, so scrolling costs nothing.
 private struct LightboxSourceAnchor: UIViewRepresentable {
     let id: String
     let controller: LightboxController
