@@ -9,11 +9,9 @@ import XCTest
 
 @MainActor
 final class FeedPostEditSheetSnapshotTests: XCTestCase {
-    // From iOS 27 a NavigationStack fills in a run loop pass after it is hosted: without the wait
-    // the snapshot holds only the sheet's background.
-    private static let image: Snapshotting<UIViewController, UIImage> = .wait(
-        for: 0.5,
-        on: .image(perceptualPrecision: 0.98, traits: UITraitCollection(displayScale: 2))
+    private static let image: Snapshotting<UIViewController, UIImage> = .image(
+        perceptualPrecision: 0.98,
+        traits: UITraitCollection(displayScale: 2)
     )
 
     private static let phone = CGSize(width: 393, height: 852)
@@ -32,7 +30,7 @@ final class FeedPostEditSheetSnapshotTests: XCTestCase {
             ],
         ])
 
-        assertSnapshot(of: host(sheet(post, theme: .light)), as: Self.image, named: "edit-sheet-photos")
+        assertSnapshot(of: host(form(post, theme: .light)), as: Self.image, named: "edit-sheet-photos")
     }
 
     func testATrackPostShowsItsTileOnADarkPage() throws {
@@ -48,17 +46,20 @@ final class FeedPostEditSheetSnapshotTests: XCTestCase {
             ]],
         ])
 
-        assertSnapshot(of: host(sheet(post, theme: .dark)), as: Self.image, named: "edit-sheet-track")
+        assertSnapshot(of: host(form(post, theme: .dark)), as: Self.image, named: "edit-sheet-track")
     }
 
-    private func sheet(_ post: FeedPost, theme: PageTheme) -> some View {
-        FeedPostEditSheet(
+    // The form, not the whole sheet: from iOS 27 a NavigationStack in a UIHostingController
+    // renders nothing into the layer a snapshot reads, not even its background.
+    private func form(_ post: FeedPost, theme: PageTheme) -> some View {
+        FeedPostEditForm(
             post: post,
-            api: FeedPublishAPI(origin: URL(string: "https://example.com")!, token: "token"),
-            onSaved: { _ in },
-            onTokenRefused: {},
+            caption: .constant(post.blok.caption ?? ""),
+            isSaving: false,
+            message: nil,
             onDelete: {}
         )
+        .pageSurface(theme)
         .pageTheme(theme)
     }
 
