@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import Tokens
 
@@ -100,7 +101,9 @@ private struct HeadlineLeading: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.lineHeight(.multiple(factor: naturalLineHeight + ratio))
+            content
+                .lineHeight(.multiple(factor: naturalLineHeight + ratio))
+                .padding(.bottom, ratio < 0 ? descenderDepth : 0)
         } else {
             content.lineSpacing(size * ratio)
         }
@@ -109,6 +112,17 @@ private struct HeadlineLeading: ViewModifier {
     private var naturalLineHeight: CGFloat {
         let font = Typography.uiHeadline(size)
         return font.lineHeight / font.pointSize
+    }
+
+    private var descenderDepth: CGFloat {
+        let font = Typography.uiHeadline(size) as CTFont
+        var characters = Array("gjpqy".utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        guard CTFontGetGlyphsForCharacters(font, &characters, &glyphs, characters.count) else {
+            return -CTFontGetDescent(font)
+        }
+        let ink = CTFontGetBoundingRectsForGlyphs(font, .default, glyphs, nil, glyphs.count)
+        return max(0, -ink.minY)
     }
 }
 
