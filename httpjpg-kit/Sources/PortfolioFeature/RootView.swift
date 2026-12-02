@@ -13,6 +13,8 @@ public struct RootView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.openURL) private var openURL
 
+    @Namespace private var playerZoom
+
     public init(configuration: StoryblokConfiguration) {
         model = AppModel(configuration: configuration)
         NavigationBarStyle.install()
@@ -35,6 +37,7 @@ public struct RootView: View {
         }
         .sheet(isPresented: $player.isExpanded) {
             PlayerScreen(player: player)
+                .zoomsFromNowPlaying(in: playerZoom)
         }
         .sheet(isPresented: $model.isStatusPresented) {
             StatusSheet()
@@ -109,6 +112,7 @@ public struct RootView: View {
         }
         .tint(accent)
         .minimizesTabBarOnScroll()
+        .nowPlayingAccessory(player, accent: accent, zoom: playerZoom)
     }
 
     // A tap on the selected tab writes the same value again: that is the re-tap that pops to the root
@@ -151,11 +155,37 @@ private extension View {
         }
     }
 
+    @ViewBuilder
+    func nowPlayingAccessory(_ player: AudioPlayerModel, accent: Color, zoom: Namespace.ID) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: player.track != nil) {
+                NowPlayingAccessory(player: player, accent: accent, zoom: zoom)
+            }
+        } else {
+            self
+        }
+    }
+
+    // Before iOS 26.1 there is no accessory to hold the player: it floats above the tab bar on every screen.
+    @ViewBuilder
     func floatingMiniPlayer(_ player: AudioPlayerModel) -> some View {
-        floatingBottomBar {
-            MiniPlayerBar(player: player)
-                .padding(.bottom, Spacing.s2)
-                .animation(Motion.navigate, value: player.track)
+        if #available(iOS 26.1, *) {
+            self
+        } else {
+            floatingBottomBar {
+                MiniPlayerBar(player: player)
+                    .padding(.bottom, Spacing.s2)
+                    .animation(Motion.navigate, value: player.track)
+            }
+        }
+    }
+
+    @ViewBuilder
+    func zoomsFromNowPlaying(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 26.1, *) {
+            navigationTransition(.zoom(sourceID: NowPlayingAccessory.zoomID, in: namespace))
+        } else {
+            self
         }
     }
 }
