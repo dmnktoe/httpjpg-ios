@@ -9,42 +9,22 @@ struct FeedAvatar: View {
     var ring = false
 
     @Environment(\.pageTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var turn = Angle.zero
 
-    private static let ringWidth: CGFloat = 3
+    private static let ringWidth: CGFloat = 1
     private static let ringGap: CGFloat = 3
-    private static let ringPeriod: Double = 12
 
     var body: some View {
         face
             .frame(width: size, height: size)
             .clipShape(Circle())
             .padding(ring ? Self.ringWidth + Self.ringGap : 0)
-            .background {
+            .overlay {
                 if ring {
                     Circle()
-                        .fill(
-                            AngularGradient(
-                                colors: [Palette.primary.s500, Palette.accent.s500, theme.foreground, Palette.primary.s500],
-                                center: .center
-                            )
-                        )
-                        .rotationEffect(turn)
-                        .overlay {
-                            Circle()
-                                .fill(theme.background)
-                                .padding(Self.ringWidth)
-                        }
+                        .strokeBorder(theme.foreground, lineWidth: Self.ringWidth)
                 }
             }
             .accessibilityHidden(true)
-            .onAppear {
-                guard ring, !reduceMotion else { return }
-                withAnimation(.linear(duration: Self.ringPeriod).repeatForever(autoreverses: false)) {
-                    turn = .degrees(360)
-                }
-            }
     }
 
     @ViewBuilder
