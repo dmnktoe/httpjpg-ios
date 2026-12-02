@@ -16,7 +16,6 @@ final class FeedPostEditSheetSnapshotTests: XCTestCase {
 
     private static let phone = CGSize(width: 393, height: 852)
 
-    // Years back, so the date reads the same on every run instead of "3 days ago".
     private static let date = "2025-06-01 07:30"
 
     func testAPhotoPostShowsItsSlidesInTheirFrameAboveTheCaption() throws {

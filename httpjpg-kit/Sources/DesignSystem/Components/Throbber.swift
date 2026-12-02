@@ -2,7 +2,6 @@ import SwiftUI
 import Tokens
 import UIKit
 
-/// Battlelog's loading bars, as on the web: a white sprite drawn as a template, so it takes the foreground style.
 public struct Throbber: View {
     public enum Size: Sendable {
         case sm
@@ -18,7 +17,6 @@ public struct Throbber: View {
 
     static let frameCount = 30
     static let period: TimeInterval = 0.8
-    // The web holds the mask at 75.86 % of the strip, which is frame 22.
     static let stillFrame = 22
 
     private let size: Size
@@ -28,7 +26,6 @@ public struct Throbber: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
 
-    /// Pass `label: nil` beside a visible label, which already says what is loading.
     public init(size: Size = .md, label: String? = "Loading") {
         self.init(size: size, label: label, pinnedFrame: nil)
     }
@@ -70,7 +67,6 @@ public struct Throbber: View {
         }
     }
 
-    // Nearest-neighbour keeps the hard pixel edges when the sprite is enlarged, but drops whole rows of bars when it shrinks.
     private var interpolation: Image.Interpolation {
         size.side * displayScale >= Self.frameSide ? .none : .high
     }
@@ -90,8 +86,6 @@ public struct Throbber: View {
         format.scale = 1
         format.opaque = false
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
-        // A cropped CGImage still points into the strip, and Core Animation's renderInContext faults on it (SIGBUS),
-        // so each frame gets a bitmap of its own.
         return (0 ..< frameCount).compactMap { index in
             strip.cropping(to: CGRect(x: index * side, y: 0, width: side, height: strip.height)).map { cropped in
                 renderer.image { _ in UIImage(cgImage: cropped).draw(in: CGRect(origin: .zero, size: size)) }

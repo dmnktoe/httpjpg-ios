@@ -53,7 +53,6 @@ struct FeedPostEditSheet: View {
         hasChanges && !isTooLong && !isSaving
     }
 
-    // The glass orb below iOS 26 does not dim when disabled, so the accent is what says there is something to save.
     private var saveAccent: Color? {
         canSave ? Palette.primary.s500 : nil
     }
