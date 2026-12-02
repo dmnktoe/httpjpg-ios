@@ -200,13 +200,9 @@ jobs:
           xcrun simctl install "$DUO_UDID" "$APP_PATH"
           xcrun simctl launch "$DUO_UDID" com.yl33ly.httpjpg
           sleep 25
-          # The Duo has two displays and simctl will not pick one: 1 is the cover, 3 the inner.
-          # Powering the cover off and the inner on stands in for unfolding.
-          xcrun simctl io "$DUO_UDID" screenshot --display=1 build/duo/cover.png || true
-          xcrun simctl io "$DUO_UDID" screenConfig --display=1 power off || true
-          xcrun simctl io "$DUO_UDID" screenConfig --display=3 power on || true
-          sleep 10
-          xcrun simctl io "$DUO_UDID" screenshot --display=3 build/duo/inner.png || true
+          # The Duo has two displays and simctl will not pick one: 1 is the cover. The inner one (3)
+          # stays dark, and simctl cannot unfold the device, so only the cover is taken.
+          xcrun simctl io "$DUO_UDID" screenshot --display=1 build/duo/cover.png
           ls -la build/duo
 
       - name: Shut down the iPhone Duo simulator
