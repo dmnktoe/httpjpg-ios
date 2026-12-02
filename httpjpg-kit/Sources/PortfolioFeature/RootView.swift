@@ -32,12 +32,22 @@ public struct RootView: View {
             ) {
                 SidebarView()
             } content: {
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .floatingBottomBar {
-                        bottomBar(player)
-                    }
-                    .background(theme.background)
+                VerticalBarReader { edge, insets in
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .floatingBottomBar {
+                            bottomBar(player, showsTabs: edge == nil, safeAreaBottom: insets.bottom)
+                                .padding(.leading, edge == .leading ? insets.leading : 0)
+                                .padding(.trailing, edge == .trailing ? insets.trailing : 0)
+                        }
+                        .overlay(alignment: edge == .leading ? .bottomLeading : .bottomTrailing) {
+                            if let edge {
+                                sideTabBar(column: edge == .leading ? insets.leading : insets.trailing)
+                            }
+                        }
+                        .background(theme.background)
+                        .environment(\.bottomBarClearance, bottomBarClearance(showsTabs: edge == nil))
+                }
             }
         }
         .sheet(isPresented: $player.isExpanded) {
@@ -55,7 +65,6 @@ public struct RootView: View {
         }
         .pageTheme(theme)
         .pageSurface(theme)
-        .environment(\.bottomBarClearance, bottomBarClearance)
         .environment(model)
         .environment(\.storyblokConfiguration, model.configuration)
         .environment(\.contentClient, model.client)
@@ -96,20 +105,38 @@ public struct RootView: View {
         model.perform(action)
     }
 
-    private func bottomBar(_ player: AudioPlayerModel) -> some View {
+    private func bottomBar(_ player: AudioPlayerModel, showsTabs: Bool, safeAreaBottom: CGFloat) -> some View {
         LiquidGlassContainer(spacing: Spacing.s2) {
             VStack(spacing: Spacing.s2) {
                 MiniPlayerBar(player: player, glass: chrome)
-                TabPillBar(
-                    selection: model.selectedTab,
-                    accentToken: model.chromeAccentToken,
-                    glass: chrome,
-                    onSelect: { model.select(tab: $0) }
-                )
+                if showsTabs {
+                    tabPillBar(axis: .horizontal)
+                }
             }
+            .padding(.bottom, showsTabs || player.track == nil ? 0 : Spacing.s2 + safeAreaBottom)
         }
         .animation(Motion.navigate, value: player.track)
     }
+
+    private func sideTabBar(column: CGFloat) -> some View {
+        let fitsColumn = column >= Self.sideColumnMinimum
+        return tabPillBar(axis: .vertical)
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(width: fitsColumn ? column : nil)
+            .padding(.horizontal, fitsColumn ? 0 : PageLayout.gutter)
+    }
+
+    private func tabPillBar(axis: Axis) -> some View {
+        TabPillBar(
+            selection: model.selectedTab,
+            accentToken: model.chromeAccentToken,
+            glass: chrome,
+            axis: axis,
+            onSelect: { model.select(tab: $0) }
+        )
+    }
+
+    private static let sideColumnMinimum = Spacing.s14
 
     private var content: some View {
         TabSwitcher(
@@ -132,9 +159,19 @@ public struct RootView: View {
         systemScheme == .dark ? .dark : .light
     }
 
-    private var bottomBarClearance: CGFloat {
-        player.track == nil
-            ? BottomBarClearance.tabBar
-            : BottomBarClearance.tabBar + BottomBarClearance.miniPlayer
+    private func bottomBarClearance(showsTabs: Bool) -> CGFloat {
+        let tabs = showsTabs ? BottomBarClearance.tabBar : Spacing.s4
+        return player.track == nil ? tabs : tabs + BottomBarClearance.miniPlayer
+    }
+}
+
+private struct VerticalBarReader<Content: View>: View {
+    @ViewBuilder let content: (HorizontalEdge?, EdgeInsets) -> Content
+
+    @Environment(\.verticalBarEdge) private var edge
+    @Environment(\.viewportSafeAreaInsets) private var insets
+
+    var body: some View {
+        content(edge, insets)
     }
 }

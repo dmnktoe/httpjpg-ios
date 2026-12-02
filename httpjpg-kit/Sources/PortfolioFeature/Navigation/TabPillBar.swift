@@ -9,6 +9,8 @@ struct TabPillBar: View {
 
     let glass: Namespace.ID
 
+    var axis: Axis = .horizontal
+
     let onSelect: (AppModel.Tab) -> Void
 
     @Environment(\.viewportSafeAreaBottom) private var safeAreaBottom
@@ -20,6 +22,7 @@ struct TabPillBar: View {
             accent: Palette.named(accent),
             onAccent: Palette.onNamed(accent),
             in: glass,
+            axis: axis,
             onSelect: onSelect,
             label: { tab in
                 ScrambleText(tab.label, isActive: tab == selection, alignment: .center) { text in
@@ -30,7 +33,7 @@ struct TabPillBar: View {
             accessibilityName: { tab in tab.accessibilityLabel }
         )
         .animation(Motion.stateChange, value: accent)
-        .padding(.horizontal, PageLayout.gutter)
+        .padding(.horizontal, axis == .horizontal ? PageLayout.gutter : 0)
         .padding(.bottom, Spacing.s2 + safeAreaBottom)
         .accessibilityLabel("Sections")
     }

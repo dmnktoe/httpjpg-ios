@@ -9,6 +9,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
     private let accent: Color?
     private let onAccent: Color?
     private let namespace: Namespace.ID?
+    private let axis: Axis
     private let onSelect: (Item) -> Void
     private let label: (Item) -> Label
     private let accessibilityName: (Item) -> String
@@ -27,6 +28,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
         accent: Color? = nil,
         onAccent: Color? = nil,
         in namespace: Namespace.ID? = nil,
+        axis: Axis = .horizontal,
         onSelect: @escaping (Item) -> Void,
         @ViewBuilder label: @escaping (Item) -> Label,
         accessibilityName: @escaping (Item) -> String
@@ -36,13 +38,14 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
         self.accent = accent
         self.onAccent = onAccent
         self.namespace = namespace
+        self.axis = axis
         self.onSelect = onSelect
         self.label = label
         self.accessibilityName = accessibilityName
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        stack {
             ForEach(items, id: \.self) { item in
                 segment(for: item)
             }
@@ -61,6 +64,14 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
 
     private static var glassID: String { "tab-bar" }
 
+    private var stack: AnyLayout {
+        axis == .horizontal ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+    }
+
+    private var segmentPadding: CGFloat {
+        axis == .horizontal ? PillMetrics.horizontalPadding : PillMetrics.compactHorizontalPadding
+    }
+
     // The finger leads, like the system tab bar's lens: selection follows a touch, commits on release.
     private var highlighted: Item {
         scrubbed ?? selection
@@ -78,8 +89,9 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
             .lineLimit(1)
             .minimumScaleFactor(PillMetrics.labelScaleFloor)
             .frame(height: PillMetrics.labelHeight)
-            .padding(.horizontal, PillMetrics.horizontalPadding)
+            .padding(.horizontal, segmentPadding)
             .padding(.vertical, PillMetrics.verticalPadding - PillMetrics.tabInset)
+            .frame(maxWidth: axis == .vertical ? .infinity : nil)
             .foregroundStyle(isHighlighted ? selectedTint.label : theme.foreground)
             .opacity(isHighlighted ? 1 : Opacities.muted)
             .background {
@@ -87,7 +99,10 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
                     Capsule()
                         .fill(selectedTint.fill ?? theme.foreground)
                         .matchedGeometryEffect(id: Self.glassID, in: indicator)
-                        .scaleEffect(x: scrubbed == nil ? 1 : PillMetrics.scrubStretch, y: 1)
+                        .scaleEffect(
+                            x: axis == .horizontal ? stretch : 1,
+                            y: axis == .vertical ? stretch : 1
+                        )
                 }
             }
             .contentShape(.capsule)
@@ -103,14 +118,14 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
     private var scrub: some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .named(trackSpace))
             .onChanged { value in
-                scrubbed = item(at: value.location.x)
+                scrubbed = item(at: position(of: value.location))
             }
             .onEnded { value in
-                let target = item(at: value.location.x) ?? selection
+                let target = item(at: position(of: value.location)) ?? selection
                 scrubbed = nil
                 // A tap on the current tab still reaches onSelect (scroll to top,
                 // pop to root); a scrub that wanders back home does not.
-                let isTap = abs(value.translation.width) < PillMetrics.tapSlop
+                let isTap = abs(axis == .horizontal ? value.translation.width : value.translation.height) < PillMetrics.tapSlop
                 if isTap || target != selection {
                     onSelect(target)
                 }
@@ -118,8 +133,21 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
     }
 
     // Segments hug their labels, so widths differ; a touch past either end takes the nearest one.
-    private func item(at x: CGFloat) -> Item? {
+    private func item(at position: CGFloat) -> Item? {
         let laidOut = items.filter { segmentFrames[$0] != nil }
-        return laidOut.first { x < segmentFrames[$0]?.maxX ?? 0 } ?? laidOut.last
+        return laidOut.first { position < end(of: segmentFrames[$0]) } ?? laidOut.last
+    }
+
+    private func end(of frame: CGRect?) -> CGFloat {
+        guard let frame else { return 0 }
+        return axis == .horizontal ? frame.maxX : frame.maxY
+    }
+
+    private func position(of point: CGPoint) -> CGFloat {
+        axis == .horizontal ? point.x : point.y
+    }
+
+    private var stretch: CGFloat {
+        scrubbed == nil ? 1 : PillMetrics.scrubStretch
     }
 }
