@@ -195,9 +195,9 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p build/duo
-          xcrun simctl io help 2>&1 | sed -n '/screenConfig/,/^$/p' || true
           xcrun simctl boot "$DUO_UDID" || true
           xcrun simctl bootstatus "$DUO_UDID" -b
+          xcrun simctl io "$DUO_UDID" screenConfig 2>&1 || true
           xcrun simctl install "$DUO_UDID" "$APP_PATH"
           xcrun simctl launch "$DUO_UDID" com.yl33ly.httpjpg
           sleep 25
