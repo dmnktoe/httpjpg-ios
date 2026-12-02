@@ -9,9 +9,11 @@ import XCTest
 
 @MainActor
 final class FeedPostEditSheetSnapshotTests: XCTestCase {
-    private static let image: Snapshotting<UIViewController, UIImage> = .image(
-        perceptualPrecision: 0.98,
-        traits: UITraitCollection(displayScale: 2)
+    // From iOS 27 a NavigationStack fills in a run loop pass after it is hosted: without the wait
+    // the snapshot holds only the sheet's background.
+    private static let image: Snapshotting<UIViewController, UIImage> = .wait(
+        for: 0.5,
+        on: .image(perceptualPrecision: 0.98, traits: UITraitCollection(displayScale: 2))
     )
 
     private static let phone = CGSize(width: 393, height: 852)
