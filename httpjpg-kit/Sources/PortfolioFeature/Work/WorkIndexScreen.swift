@@ -110,6 +110,8 @@ struct WorkIndexScreen: View {
         ) {
             ForEach(model.visibleItems) { item in
                 row(for: item)
+                    // A card sizes its carousel and title from the viewport: give it one its column fills.
+                    .environment(\.viewportWidth, cardTargetWidth + PageLayout.gutter * 2)
             }
         }
     }

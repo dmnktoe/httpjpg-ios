@@ -65,6 +65,8 @@ public struct SbWorkListView: View {
         LazyVGrid(columns: gridColumns, alignment: .leading, spacing: blok.gap) {
             ForEach(visibleModels) { model in
                 cardLink(model)
+                    // A card sizes its carousel and title from the viewport: give it one its column fills.
+                    .environment(\.viewportWidth, cardTargetWidth + PageLayout.gutter * 2)
             }
         }
     }
