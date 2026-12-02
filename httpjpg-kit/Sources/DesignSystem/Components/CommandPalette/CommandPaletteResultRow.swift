@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// One search hit: thumb, the title with the query marked, and the excerpt cut to where it matched.
 struct CommandPaletteResultRow: View {
     let hit: CommandPaletteHit
     let terms: [String]
@@ -63,7 +62,7 @@ struct CommandPaletteResultRow: View {
         return CommandPaletteHighlight.snippet(excerpt, terms: terms)
     }
 
-    // Sits above the title like the site's eyebrow labels; a boxed tag next to wrapping text floated.
+    // An eyebrow like the site's; a boxed tag beside wrapping text floated.
     private var kindEyebrow: some View {
         Text(hit.kindLabel.lowercased())
             .font(Typography.mono(Typography.Size.xxs, weight: .semibold))

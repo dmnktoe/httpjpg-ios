@@ -35,7 +35,7 @@ public struct PageTheme: Sendable, Equatable {
         isDark ? Palette.neutral.s800 : Palette.neutral.s100
     }
 
-    // A tint of the foreground rather than a solid grey, so a card reads the same on a glass sheet and an opaque one.
+    // A foreground tint, not a solid grey, so a card reads the same on glass and opaque sheets.
     public var insetFill: Color { foreground.opacity(isDark ? 0.08 : 0.05) }
 
     public var chromeFill: Color { isDark ? Palette.neutral.s900.opacity(0.55) : Palette.white.opacity(0.5) }

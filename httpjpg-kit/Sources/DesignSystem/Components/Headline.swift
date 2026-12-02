@@ -92,9 +92,8 @@ public struct Headline: View {
     }
 }
 
-// SwiftUI drops negative lineSpacing (NSParagraphStyle clamps it to zero), so the
-// tight leading headlines ask for only lands through iOS 26's lineHeight, whose
-// multiple is of the point size rather than the font's natural line height.
+// SwiftUI drops negative lineSpacing, so tight leading needs iOS 26's lineHeight,
+// whose multiple is of the point size, not the font's natural line height.
 private struct HeadlineLeading: ViewModifier {
     let size: CGFloat
     let ratio: CGFloat

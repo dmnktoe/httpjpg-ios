@@ -110,17 +110,16 @@ struct SiteStatusLine: Identifiable {
         )
     }
 
-    init?(scrobbles: LastfmScrobbles, now: Date = .now) {
-        guard let track = scrobbles.latest else { return nil }
-        let marks = [track.isNowPlaying ? "▶" : nil, track.isLoved ? "♥" : nil].compactMap { $0 }
+    init?(listens: ListenbrainzListens, now: Date = .now) {
+        guard let track = listens.latest else { return nil }
         self.init(
-            id: "lastfm",
-            label: "last.fm:",
+            id: "listenbrainz",
+            label: "listenbrainz:",
             badge: "♫",
             leadingImage: track.image,
             text: track.title,
-            detail: ([track.artist] + marks).joined(separator: " "),
-            date: track.scrobbledAt ?? (track.isNowPlaying ? now : nil)
+            detail: track.isNowPlaying ? "\(track.artist) ▶" : track.artist,
+            date: track.listenedAt ?? (track.isNowPlaying ? now : nil)
         )
     }
 

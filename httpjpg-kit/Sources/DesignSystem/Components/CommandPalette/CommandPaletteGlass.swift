@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// Glass panel with a border beam that can be switched off; it fades instead of vanishing.
 struct CommandPaletteGlass: ViewModifier {
     let cornerRadius: CGFloat
     let isGlowing: Bool

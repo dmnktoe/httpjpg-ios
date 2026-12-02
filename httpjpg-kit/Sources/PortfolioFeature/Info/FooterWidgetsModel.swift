@@ -12,7 +12,7 @@ final class FooterWidgetsModel {
     private(set) var discord: DiscordPresence?
     private(set) var film: LetterboxdFilm?
     private(set) var record: DiscogsRelease?
-    private(set) var scrobbles: LastfmScrobbles?
+    private(set) var listens: ListenbrainzListens?
     private(set) var steam: SteamStatus?
     private(set) var youtube: YoutubeStatus?
     private(set) var github: GithubStatus?
@@ -35,7 +35,7 @@ final class FooterWidgetsModel {
         async let latestTimeline = loadTimeline()
         async let latestTrophy = loadTrophy()
         async let latestSchalke = loadSchalke()
-        async let latestScrobbles = loadScrobbles()
+        async let latestListens = loadListens()
         async let latestSteam = loadSteam()
         async let latestYoutube = loadYoutube()
         async let latestGithub = loadGithub()
@@ -43,13 +43,13 @@ final class FooterWidgetsModel {
         let (loadedPresence, loadedFilm, loadedRecord, loadedTimeline, loadedTrophy, loadedWeather) =
             await (presence, latestFilm, latestRecord, latestTimeline, latestTrophy, now)
         let loadedSchalke = await latestSchalke
-        let (loadedScrobbles, loadedSteam, loadedYoutube, loadedGithub) =
-            await (latestScrobbles, latestSteam, latestYoutube, latestGithub)
+        let (loadedListens, loadedSteam, loadedYoutube, loadedGithub) =
+            await (latestListens, latestSteam, latestYoutube, latestGithub)
 
         discord = loadedPresence
         film = loadedFilm
         record = loadedRecord
-        scrobbles = loadedScrobbles
+        listens = loadedListens
         steam = loadedSteam
         youtube = loadedYoutube
         github = loadedGithub
@@ -75,9 +75,9 @@ final class FooterWidgetsModel {
         return await api.latestRecord()
     }
 
-    private func loadScrobbles() async -> LastfmScrobbles? {
-        guard flags.isLastfmEnabled else { return nil }
-        return await api.lastfmScrobbles()
+    private func loadListens() async -> ListenbrainzListens? {
+        guard flags.isListenbrainzEnabled else { return nil }
+        return await api.listenbrainzListens()
     }
 
     private func loadSteam() async -> SteamStatus? {

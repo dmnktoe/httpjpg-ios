@@ -24,8 +24,7 @@ public struct ScrambleText<Content: View>: View {
     }
 
     public var body: some View {
-        // The settled text keeps holding the layout, so noise glyphs of a
-        // different width never reflow the line while it decodes.
+        // The settled text holds the layout, so noise glyphs of another width never reflow the line.
         content(text)
             .opacity(scrambled == nil ? 1 : 0)
             .overlay(alignment: alignment) {

@@ -9,7 +9,7 @@ final class WatchStatusLineTests: XCTestCase {
             discord: try decode(#"{"status": "online", "activity": "Xcode"}"#),
             film: try decode(#"{"title": "Babystar", "year": "2025", "poster": "data:image/png;base64,cG9zdGVy"}"#),
             record: try decode(#"{"title": "Endtroducing.....", "artist": "DJ Shadow", "year": "1996"}"#),
-            scrobbles: try decode(#"{"tracks": [{"title": "Angel", "artist": "Massive Attack", "nowPlaying": true}]}"#),
+            listens: try decode(#"{"tracks": [{"title": "Angel", "artist": "Massive Attack", "nowPlaying": true}]}"#),
             steam: try decode(#"{"profile": {}, "games": [{"appId": 10, "name": "Counter-Strike", "minutesTwoWeeks": 45}]}"#),
             youtube: try decode(#"{"channel": {"title": "httpjpg", "subscriberCount": 1230}, "videos": [{"title": "Studio tour"}]}"#),
             github: try decode(#"{"profile": {}, "activity": [{"verb": "pushed to", "repo": "dmnktoe/httpjpg", "detail": "main"}]}"#),
@@ -21,12 +21,12 @@ final class WatchStatusLineTests: XCTestCase {
         ))
 
         XCTAssertEqual(lines.map(\.id), [
-            "discord", "lastfm", "letterboxd", "discogs", "steam", "youtube", "github", "reddit", "x", "psn", "schalke",
+            "discord", "listenbrainz", "letterboxd", "discogs", "steam", "youtube", "github", "reddit", "x", "psn", "schalke",
             "weather",
         ])
         let line = Dictionary(uniqueKeysWithValues: lines.map { ($0.id, $0) })
         XCTAssertEqual(line["letterboxd"]?.image, Data("poster".utf8))
-        XCTAssertEqual(line["lastfm"]?.detail, "Massive Attack ▶")
+        XCTAssertEqual(line["listenbrainz"]?.detail, "Massive Attack ▶")
         XCTAssertEqual(line["steam"]?.detail, "45m / 2w")
         XCTAssertEqual(line["youtube"]?.detail, "(1.2K)")
         XCTAssertEqual(line["github"]?.text, "dmnktoe/httpjpg")
@@ -49,7 +49,7 @@ final class WatchStatusLineTests: XCTestCase {
     func testSilentSourcesAreLeftOut() throws {
         let lines = WatchStatusLine.lines(from: WatchStatusLine.Sources(
             film: try decode(#"{"title": ""}"#),
-            scrobbles: try decode(#"{"tracks": []}"#),
+            listens: try decode(#"{"tracks": []}"#),
             steam: try decode(#"{"profile": {}, "games": []}"#),
             youtube: try decode(#"{"channel": {"title": "httpjpg"}, "videos": []}"#),
             github: try decode(#"{"profile": {}, "activity": []}"#),

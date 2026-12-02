@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// One remembered query. Tap searches it again; long-press, or swipe on iOS 27, forgets it.
 struct CommandPaletteRecentRow: View {
     let query: String
     let onSelect: () -> Void

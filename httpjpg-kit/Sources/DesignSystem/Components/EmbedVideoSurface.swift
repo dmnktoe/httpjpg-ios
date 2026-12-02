@@ -176,7 +176,7 @@ private struct EmbedWebView: UIViewRepresentable {
         }
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
-        // Autoplay is encoded in the embed URL; this prevents WebKit from applying a second gate.
+        // The embed URL already asks for autoplay; WebKit must not add a second gate.
         config.mediaTypesRequiringUserActionForPlayback = []
 
         let webView = WKWebView(frame: .zero, configuration: config)

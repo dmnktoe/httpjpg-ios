@@ -107,9 +107,7 @@ public final class ContentClient: @unchecked Sendable {
         }
     }
 
-    /// The last config this device fetched, however old, read straight from the
-    /// response cache. Lets the masthead lay out with the real title on launch
-    /// instead of reflowing once `siteConfig()` returns.
+    /// The last fetched config, however stale, so the masthead lays out with the real title on launch.
     public func cachedSiteConfig() -> SiteConfig? {
         let request = storyRequest(at: StorySlug.config, locale: .en)
         guard let data = cache.data(for: request, allowsStale: true) else { return nil }
