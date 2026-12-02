@@ -23,6 +23,14 @@ public final class AppModel {
             }
         }
 
+        public var symbol: String {
+            switch self {
+            case .work: return "🎀"
+            case .feed: return "📷"
+            case .info: return "👊🐯"
+            }
+        }
+
         public var accessibilityLabel: String {
             switch self {
             case .work: return "Work"

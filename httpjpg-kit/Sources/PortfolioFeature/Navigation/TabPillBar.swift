@@ -25,9 +25,14 @@ struct TabPillBar: View {
             axis: axis,
             onSelect: onSelect,
             label: { tab in
-                ScrambleText(tab.label, isActive: tab == selection, alignment: .center) { text in
-                    Text(text)
-                        .font(Typography.mono(Typography.Size.xs))
+                if axis == .vertical {
+                    Text(tab.symbol)
+                        .font(Typography.mono(Typography.Size.xl))
+                } else {
+                    ScrambleText(tab.label, isActive: tab == selection, alignment: .center) { text in
+                        Text(text)
+                            .font(Typography.mono(Typography.Size.xs))
+                    }
                 }
             },
             accessibilityName: { tab in tab.accessibilityLabel }
