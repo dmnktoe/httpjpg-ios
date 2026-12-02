@@ -66,6 +66,8 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
         pager.contentInsetAdjustmentBehavior = .never
         pager.backgroundColor = .clear
         pager.alpha = 0
+        // Only paged while open: a page turned mid-flight would leave the flying image nowhere to land.
+        pager.isScrollEnabled = false
         pager.delegate = self
         addSubview(pager)
 
@@ -130,6 +132,7 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
             break
         }
         phase = .closing
+        pager.isScrollEnabled = false
         controller?.stageWillClose()
 
         guard let page = pages[index] else {
@@ -330,6 +333,7 @@ final class LightboxStage: UIView, UIScrollViewDelegate {
 
     private func didOpen() {
         phase = .open
+        pager.isScrollEnabled = true
         if closesAfterOpening {
             close()
         }
