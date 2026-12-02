@@ -9,6 +9,7 @@ struct PlayerScreen: View {
     @Environment(\.pageTheme) private var theme
 
     @State private var playPauseTaps = 0
+    @State private var isWide = false
 
     var body: some View {
         VStack(spacing: Spacing.s6) {
@@ -16,23 +17,16 @@ struct PlayerScreen: View {
                 .padding(.top, Spacing.s8)
 
             if let track = player.track {
-                artwork(track, theme: theme)
-
-                VStack(spacing: Spacing.s2) {
-                    Headline(track.title, level: .three, alignment: .center)
-                        .lineLimit(3)
-                    if let artist = track.artist {
-                        MonoText(artist, size: Typography.Size.sm, opacity: Opacities.muted)
-                    }
+                let layout = isWide
+                    ? AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.s8))
+                    : AnyLayout(VStackLayout(spacing: Spacing.s6))
+                layout {
+                    artwork(track, theme: theme)
+                        .frame(maxWidth: isWide ? .infinity : nil)
+                    controls(track)
+                        .frame(maxWidth: isWide ? .infinity : nil)
                 }
-                .padding(.horizontal, PageLayout.gutter)
-
-                scrubber(theme: theme)
-                transport
-
-                AirPlayPicker(tint: theme.foreground)
-                    .frame(width: 44, height: 44)
-                    .accessibilityLabel("AirPlay")
+                .padding(.horizontal, isWide ? PageLayout.gutter : 0)
             }
 
             Spacer(minLength: 0)
@@ -42,9 +36,30 @@ struct PlayerScreen: View {
                 .padding(.bottom, Spacing.s6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self, of: { $0.size.width > $0.size.height }) { isWide = $0 }
         .pageTheme(theme)
         .pageSurface(theme)
         .presentationDragIndicator(.visible)
+    }
+
+    private func controls(_ track: AudioTrack) -> some View {
+        VStack(spacing: Spacing.s6) {
+            VStack(spacing: Spacing.s2) {
+                Headline(track.title, level: .three, alignment: .center)
+                    .lineLimit(3)
+                if let artist = track.artist {
+                    MonoText(artist, size: Typography.Size.sm, opacity: Opacities.muted)
+                }
+            }
+            .padding(.horizontal, PageLayout.gutter)
+
+            scrubber(theme: theme)
+            transport
+
+            AirPlayPicker(tint: theme.foreground)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("AirPlay")
+        }
     }
 
     private func artwork(_ track: AudioTrack, theme: PageTheme) -> some View {
@@ -65,7 +80,7 @@ struct PlayerScreen: View {
             }
         }
         .overlay(Rectangle().stroke(theme.border, lineWidth: 1))
-        .padding(.horizontal, Spacing.s10)
+        .padding(.horizontal, isWide ? 0 : Spacing.s10)
     }
 
     private func scrubber(theme: PageTheme) -> some View {
