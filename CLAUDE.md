@@ -10,7 +10,8 @@ same Storyblok space the website reads. The website lives in a separate repo,
 
 ## Stack
 
-- **Swift 6.2 toolchain** (Xcode 26), `swiftLanguageMode(.v5)`, iOS 17 / watchOS 10 /
+- **Xcode 27** (iOS 27.1 SDK or later: iPhone Duo only goes full screen and puts bars on the
+  side for apps built with it), Swift tools 6.2, `swiftLanguageMode(.v5)`, iOS 17 / watchOS 10 /
   tvOS 17 deployment
 - **SwiftPM local package** `httpjpg-kit` — every line of real code
 - **XcodeGen** — `project.yml` is the source of truth for target structure; the
