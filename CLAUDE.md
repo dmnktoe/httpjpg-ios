@@ -89,7 +89,7 @@ script header). CI runs it against the real schemas on every push.
 
 ## Tabs and player
 
-- **Native tab bar.** `RootView` is a system `TabView` inside `SidebarContainer`. Each `AppModel.Tab` has its brand word as title, an SF Symbol, and its plain name for VoiceOver. The bar wears the open project's accent (`chromeAccentToken`) while the screens keep the default tint. From iOS 26 it minimises on scroll. A tap on the selected tab pops to the root or scrolls to the top (`AppModel.select(tab:)`). On an iPhone Duo the system stands the bar on the side by itself.
+- **Native tab bar.** `RootView` is a system `TabView` inside `SidebarContainer`. Each `AppModel.Tab` has its brand word as title, its plain name for VoiceOver, and an ASCII glyph as icon (ꗃ · ◉ · ツ, drawn by `AsciiIcon` as a template image), which the selected tab closes in brackets: `[◉]`. The bar wears the open project's accent (`chromeAccentToken`) while the screens keep the default tint. From iOS 26 it minimises on scroll. A tap on the selected tab pops to the root or scrolls to the top (`AppModel.select(tab:)`). On an iPhone Duo the system stands the bar on the side by itself.
 - **Now playing.** From iOS 26.1 the player is the tab bar's bottom accessory (`NowPlayingAccessory`). The cover turns like a record at 33⅓ rpm, driven by the playhead, and a ring around it shows progress in the accent. A tap zooms into `PlayerScreen`. Beside the minimised bar only the record, the title and play / pause stay. Before 26.1, `MiniPlayerBar` floats above the tab bar on every screen.
 - Screens pad their last item by `Spacing.s4` only: the tab bar and the accessory inset the safe area themselves.
 

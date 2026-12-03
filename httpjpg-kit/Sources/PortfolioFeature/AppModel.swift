@@ -15,11 +15,11 @@ public final class AppModel {
 
         public var id: String { rawValue }
 
-        public var systemImage: String {
+        public var glyph: String {
             switch self {
-            case .work: return "rectangle.stack"
-            case .feed: return "camera.aperture"
-            case .info: return "person.crop.circle"
+            case .work: return "ꗃ"
+            case .feed: return "◉"
+            case .info: return "ツ"
             }
         }
 

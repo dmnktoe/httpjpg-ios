@@ -3,6 +3,7 @@ import DesignSystem
 import StoryblokCore
 import SwiftUI
 import Tokens
+import UIKit
 import WidgetFeature
 
 public struct RootView: View {
@@ -104,7 +105,7 @@ public struct RootView: View {
                             Text(tab.word)
                                 .accessibilityLabel(tab.accessibilityLabel)
                         } icon: {
-                            Image(systemName: tab.systemImage)
+                            Image(uiImage: Self.icon(tab, isSelected: tab == model.selectedTab))
                         }
                     }
                     .tag(tab)
@@ -134,6 +135,25 @@ public struct RootView: View {
         case .info:
             InfoScreen()
         }
+    }
+
+    // The selected tab closes its glyph in brackets, like the web's ASCII chrome: ◉ becomes [◉].
+    // Spaces hold the same mono width, so the icon does not jump.
+    private static let icons: [AppModel.Tab: (idle: UIImage, selected: UIImage)] = Dictionary(
+        uniqueKeysWithValues: AppModel.Tab.allCases.map { tab in
+            (
+                tab,
+                (
+                    idle: AsciiIcon.image(" \(tab.glyph) ", pointSize: Typography.Size.xl),
+                    selected: AsciiIcon.image("[\(tab.glyph)]", pointSize: Typography.Size.xl)
+                )
+            )
+        }
+    )
+
+    private static func icon(_ tab: AppModel.Tab, isSelected: Bool) -> UIImage {
+        guard let icon = icons[tab] else { return UIImage() }
+        return isSelected ? icon.selected : icon.idle
     }
 
     private var accent: Color {
