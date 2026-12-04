@@ -109,17 +109,19 @@ struct NowPlayingAccessory: View {
     }
 
     // The site's lime, filling the bar behind the deck as the track plays, with a hard edge at the
-    // playhead like the web's tape. Faint enough for the titles to stay legible in either theme. A
-    // half-second step moves it a point or so: it needs no animation, and one would ride the bar's morph.
+    // playhead like the web's tape. Faint enough for the titles to stay legible in either theme. It runs
+    // on the playhead's clock like the record, never on an animation, which would ride the bar's morph.
     private var progressFill: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width * progress
-            ZStack(alignment: .trailing) {
-                lime.opacity(Opacities.dimmed)
-                lime.frame(width: PillMetrics.hairline * 2)
+        PlayheadTimeline(position: player.currentTime, isPlaying: player.isPlaying) { played in
+            GeometryReader { proxy in
+                let width = proxy.size.width * fraction(played)
+                ZStack(alignment: .trailing) {
+                    lime.opacity(Opacities.dimmed)
+                    lime.frame(width: PillMetrics.hairline * 2)
+                }
+                .frame(width: width)
+                .opacity(width > 0 ? 1 : 0)
             }
-            .frame(width: width)
-            .opacity(width > 0 ? 1 : 0)
         }
         .clipShape(.capsule)
         .accessibilityHidden(true)
@@ -129,9 +131,9 @@ struct NowPlayingAccessory: View {
         theme.isDark ? Palette.accent.s400 : Palette.accent.s500
     }
 
-    private var progress: Double {
+    private func fraction(_ played: TimeInterval) -> Double {
         guard player.duration > 0 else { return 0 }
-        return min(max(player.currentTime / player.duration, 0), 1)
+        return min(max(played / player.duration, 0), 1)
     }
 
     private func subtitle(_ track: AudioTrack) -> String {
