@@ -60,6 +60,10 @@ public struct RootView: View {
             Telemetry.signal("player.played")
             player.play($0)
         }
+        .environment(\.audioPlayback, AudioPlayback(trackID: player.track?.id, isPlaying: player.isPlaying))
+        .environment(\.toggleAudioPlayback) {
+            player.togglePlayPause()
+        }
         .onOpenURL { url in
             guard !WidgetDeepLink.isExternal(url) else {
                 openURL(url)
