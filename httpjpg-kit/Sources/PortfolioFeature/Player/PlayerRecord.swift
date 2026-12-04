@@ -19,17 +19,6 @@ struct PlayerRecord: View {
 
     private static let restingReveal: CGFloat = 0.08
 
-    private static let labelRatio: CGFloat = 0.36
-
-    private static let spindleRatio: CGFloat = 0.035
-
-    private static let grooveInsets: [CGFloat] = [0.04, 0.09, 0.14, 0.19, 0.24]
-
-    // Off-palette on purpose: a record is black in either theme, its grooves and sheen a faint white.
-    private static let grooveOpacity = 0.1
-
-    private static let sheenOpacity = 0.16
-
     var body: some View {
         Color.clear
             .aspectRatio(1 + Self.playingReveal, contentMode: .fit)
@@ -57,46 +46,7 @@ struct PlayerRecord: View {
     }
 
     private func record(side: CGFloat) -> some View {
-        RecordTurn(position: position, isPlaying: isPlaying) {
-            vinyl(side: side)
-        }
-        // The light stays where it is while the record turns under it.
-        .overlay {
-            Circle()
-                .fill(
-                    AngularGradient(
-                        colors: [
-                            .clear,
-                            Palette.white.opacity(Self.sheenOpacity),
-                            .clear,
-                            .clear,
-                            Palette.white.opacity(Self.sheenOpacity),
-                            .clear,
-                        ],
-                        center: .center
-                    )
-                )
-                .blendMode(.screen)
-        }
-    }
-
-    private func vinyl(side: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .fill(Palette.black)
-            ForEach(Self.grooveInsets, id: \.self) { inset in
-                Circle()
-                    .strokeBorder(Palette.white.opacity(Self.grooveOpacity), lineWidth: PillMetrics.hairline)
-                    .padding(side * inset)
-            }
-            cover
-                .frame(width: side * Self.labelRatio, height: side * Self.labelRatio)
-                .clipShape(Circle())
-            Circle()
-                .fill(theme.background)
-                .frame(width: side * Self.spindleRatio, height: side * Self.spindleRatio)
-        }
-        .frame(width: side, height: side)
+        Vinyl(artwork: artwork, position: position, isPlaying: isPlaying, side: side)
     }
 
     @ViewBuilder

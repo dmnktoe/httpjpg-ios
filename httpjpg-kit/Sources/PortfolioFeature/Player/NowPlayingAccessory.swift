@@ -144,13 +144,15 @@ private struct NowPlayingDisc: View {
 
     @Environment(\.pageTheme) private var theme
 
-    private static let spindleRatio: CGFloat = 0.22
-
-    private static let grooveRatio: CGFloat = 0.62
-
     // One size in both placements: the system morphs the accessory between them, and a record that
     // resized inside the morph sprang out of it.
     private let diameter = Spacing.s6
+
+    // At this size a whole cover turning was a smudge: the record stays black with one groove, and the
+    // cover shrinks to the label it would be.
+    private static let labelRatio: CGFloat = 0.5
+
+    private static let grooveInsets: [CGFloat] = [0.12]
 
     var body: some View {
         ZStack {
@@ -161,49 +163,17 @@ private struct NowPlayingDisc: View {
                 .trim(from: 0, to: progress)
                 .stroke(glow, style: StrokeStyle(lineWidth: PillMetrics.hairline * 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            record
-                .padding(Spacing.s1)
+            Vinyl(
+                artwork: artwork,
+                position: position,
+                isPlaying: isPlaying,
+                side: diameter,
+                labelRatio: Self.labelRatio,
+                grooveInsets: Self.grooveInsets
+            )
+            .padding(Spacing.s1)
         }
         .frame(width: diameter + Spacing.s1 * 2, height: diameter + Spacing.s1 * 2)
         .accessibilityHidden(true)
-    }
-
-    private var record: some View {
-        RecordTurn(position: position, isPlaying: isPlaying) {
-            label
-        }
-    }
-
-    private var label: some View {
-        cover
-            .frame(width: diameter, height: diameter)
-            .clipShape(Circle())
-            .overlay {
-                Circle()
-                    .strokeBorder(theme.background.opacity(Opacities.dimmed), lineWidth: PillMetrics.hairline)
-                    .frame(width: diameter * Self.grooveRatio, height: diameter * Self.grooveRatio)
-            }
-            .overlay {
-                Circle()
-                    .fill(theme.background)
-                    .frame(width: diameter * Self.spindleRatio, height: diameter * Self.spindleRatio)
-            }
-    }
-
-    @ViewBuilder
-    private var cover: some View {
-        if let artwork {
-            Image(uiImage: artwork)
-                .resizable()
-                .scaledToFill()
-        } else {
-            theme.foreground
-                .overlay {
-                    Text("♫")
-                        .font(Typography.mono(Typography.Size.xs))
-                        .foregroundStyle(theme.background)
-                        .offset(y: -diameter / 4)
-                }
-        }
     }
 }
