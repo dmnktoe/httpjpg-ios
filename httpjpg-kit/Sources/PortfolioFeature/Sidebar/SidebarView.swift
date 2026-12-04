@@ -9,10 +9,12 @@ struct SidebarView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var externalTaps = 0
+    @State private var topInset: CGFloat = 0
 
     var body: some View {
         projects
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .floatingTopBar { header }
             .sensoryFeedback(.impact(weight: .light), trigger: externalTaps)
             .task(id: app.isSidebarOpen) {
@@ -32,10 +34,16 @@ struct SidebarView: View {
             }
         }
         .padding(.horizontal, PageLayout.gutter)
-        .padding(.top, Spacing.s2)
-        .padding(.bottom, Spacing.s5)
+        .padding(.top, headerTop)
+        .padding(.bottom, Spacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.drawerBackground)
+    }
+
+    // Under a status bar the header only needs a breath of room. Where none sits above it (the iPhone Duo
+    // keeps its bars on the screen's side) it would touch the edge.
+    private var headerTop: CGFloat {
+        topInset < Spacing.s6 ? Spacing.s6 : Spacing.s2
     }
 
     private var projects: some View {
@@ -74,6 +82,10 @@ struct SidebarView: View {
         switch app.workIndex.state {
         case .loaded where !app.workIndex.allWork.isEmpty:
             sections
+            MonoText(Ascii.tape, size: Typography.Size.xxs, opacity: Opacities.tape)
+                .lineLimit(1)
+                .padding(.top, Spacing.s8)
+                .accessibilityHidden(true)
         case .loaded:
             MonoText("∅ nothing published yet", size: Typography.Size.sm, opacity: Opacities.subtle)
                 .padding(.vertical, Spacing.s3)
@@ -85,10 +97,12 @@ struct SidebarView: View {
     }
 
     private var sections: some View {
-        ForEach(app.workIndex.workByYear) { group in
+        let groups = app.workIndex.workByYear
+        return ForEach(Array(groups.enumerated()), id: \.element.id) { groupIndex, group in
+            let before = groups[..<groupIndex].reduce(0) { $0 + $1.items.count }
             Section {
                 ForEach(Array(group.items.enumerated()), id: \.element.id) { entry in
-                    row(for: entry.element)
+                    row(for: entry.element, number: before + entry.offset + 1)
                     if entry.offset < group.items.count - 1 {
                         BrutalDivider(variant: .dotted)
                     }
@@ -124,13 +138,13 @@ struct SidebarView: View {
     }
 
     @ViewBuilder
-    private func row(for item: WorkItem) -> some View {
+    private func row(for item: WorkItem, number: Int) -> some View {
         if item.isExternal, let url = item.externalURL {
             Button {
                 externalTaps += 1
                 openURL(url)
             } label: {
-                SidebarProjectRow(item: item)
+                SidebarProjectRow(item: item, number: number)
             }
             .buttonStyle(SidebarRowButtonStyle())
             .accessibilityHint("Opens in the browser")
@@ -138,7 +152,7 @@ struct SidebarView: View {
             Button {
                 app.open(work: item)
             } label: {
-                SidebarProjectRow(item: item, isCurrent: item.slug == currentSlug)
+                SidebarProjectRow(item: item, number: number, isCurrent: item.slug == currentSlug)
             }
             .buttonStyle(SidebarRowButtonStyle())
         }

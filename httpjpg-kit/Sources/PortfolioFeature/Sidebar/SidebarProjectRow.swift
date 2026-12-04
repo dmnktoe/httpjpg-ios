@@ -3,17 +3,24 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
+// A line of the index: its number, the title, and an arrow for work that lives elsewhere. The open
+// project trades its number for a pointer in the link colour.
 struct SidebarProjectRow: View {
     let item: WorkItem
+    let number: Int
 
     var isCurrent = false
 
     @Environment(\.pageTheme) private var theme
 
-    private static let markerWidth: CGFloat = 2
-
     var body: some View {
-        HStack(spacing: Spacing.s3) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s3) {
+            Text(isCurrent ? "▸" : Self.pad(number))
+                .font(Typography.mono(Typography.Size.xs, weight: isCurrent ? .bold : .regular))
+                .foregroundStyle(isCurrent ? theme.link : theme.foreground.opacity(Opacities.subtle))
+                .frame(width: Spacing.s6, alignment: .leading)
+                .contentTransition(.opacity)
+
             Text(item.title)
                 .font(isCurrent ? Typography.sansBold(Typography.Size.base) : Typography.sans(Typography.Size.base))
                 .foregroundStyle(theme.foreground)
@@ -27,7 +34,6 @@ struct SidebarProjectRow: View {
         }
         .padding(.vertical, Spacing.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .leading) { marker }
         .contentShape(Rectangle())
         .animation(Motion.stateChange, value: isCurrent)
         .accessibilityElement(children: .ignore)
@@ -35,16 +41,7 @@ struct SidebarProjectRow: View {
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
-    @ViewBuilder
-    private var marker: some View {
-        if isCurrent {
-            Capsule()
-                .fill(theme.link)
-                .frame(width: Self.markerWidth)
-                .padding(.vertical, Spacing.s2)
-                .offset(x: -Spacing.s2)
-                .transition(.opacity)
-                .accessibilityHidden(true)
-        }
+    private static func pad(_ value: Int) -> String {
+        value < 10 ? "0\(value)" : String(value)
     }
 }
