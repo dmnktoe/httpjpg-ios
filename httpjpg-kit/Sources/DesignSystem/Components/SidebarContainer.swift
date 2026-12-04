@@ -24,15 +24,11 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
 
-    private static var parallax: CGFloat { Spacing.s10 }
-
     private static var edgeWidth: CGFloat { Spacing.s5 }
 
     private static var flickVelocity: CGFloat { 300 }
 
-    private static var overshootDamping: CGFloat { 4 }
-
-    private static var pageCorner: CGFloat { Spacing.s12 }
+    private static var panelCorner: CGFloat { Spacing.s8 }
 
     private static var scrimOpacity: Double { 0.28 }
 
@@ -52,49 +48,65 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
 
     public var body: some View {
         ZStack(alignment: .leading) {
-            sidebarPane
             main
+            scrim
+            panel
 
             openEdge
                 .allowsHitTesting(dragEnabled && !isOpen)
         }
-        .background(theme.drawerBackground.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
         .environment(\.mediaHeld, ambientHeld)
         .animation(motion, value: isOpen)
     }
 
-    private var sidebarPane: some View {
+    // The page never moves: UIKit works its safe area out from where it stands, and on the iPhone Duo,
+    // whose bars sit on the screen's side, a page pushed aside dropped by a step once it came back.
+    private var main: some View {
+        content
+            .accessibilityHidden(isOpen)
+            .environment(\.marqueeHeld, ambientHeld)
+            .ignoresSafeArea()
+    }
+
+    private var scrim: some View {
+        Palette.black
+            .opacity(Self.scrimOpacity * Double(progress))
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture { close() }
+            .simultaneousGesture(drawerDrag)
+            .allowsHitTesting(isOpen)
+            .accessibilityHidden(true)
+    }
+
+    private var panel: some View {
         sidebar
             .scrollDisabled(drag.isArmed)
             .frame(width: width)
             .frame(maxHeight: .infinity, alignment: .top)
-            .offset(x: (progress - 1) * Self.parallax)
-            .opacity(paneOpacity)
+            .background {
+                panelShape
+                    .fill(theme.drawerBackground)
+                    .overlay { panelShape.stroke(theme.border, lineWidth: 1) }
+                    .shadow(color: panelShadow, radius: Spacing.s6 * progress)
+                    .ignoresSafeArea()
+            }
+            .offset(x: offset - width)
+            // Closed, the panel's hairline would still show along the screen's edge.
+            .opacity(progress > 0 ? 1 : 0)
             .accessibilityHidden(!isOpen)
             .accessibilityAddTraits(isOpen ? .isModal : [])
             .accessibilityAction(.escape) { close() }
             .simultaneousGesture(drawerDrag)
     }
 
-    private var main: some View {
-        content
-            .scrollDisabled(drag.isArmed || isOpen)
-            .overlay {
-                Rectangle()
-                    .fill(Palette.black)
-                    .opacity(Self.scrimOpacity * Double(progress))
-                    .onTapGesture { close() }
-                    .allowsHitTesting(isOpen)
-                    .ignoresSafeArea()
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Self.pageCorner, style: .continuous))
-            .shadow(color: pageShadow, radius: Spacing.s3 * progress)
-            .offset(x: offset)
-            .accessibilityHidden(isOpen)
-            .environment(\.marqueeHeld, ambientHeld)
-            .simultaneousGesture(drawerDrag, including: isOpen ? .all : .subviews)
-            .ignoresSafeArea()
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            bottomTrailingRadius: Self.panelCorner,
+            topTrailingRadius: Self.panelCorner,
+            style: .continuous
+        )
     }
 
     private var ambientHeld: Bool {
@@ -136,22 +148,16 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
         isOpen ? width : 0
     }
 
+    // How far the panel shows. It stops at its own width: pulled further it would come off the edge.
     private var offset: CGFloat {
-        let position = base + drag.translation
-        guard position > 0 else { return 0 }
-        guard position > width else { return position }
-        return width + (position - width) / Self.overshootDamping
+        min(max(base + drag.translation, 0), width)
     }
 
     private var progress: CGFloat {
         width > 0 ? min(offset / width, 1) : 0
     }
 
-    private var paneOpacity: Double {
-        min(Double(progress) * 3, 1)
-    }
-
-    private var pageShadow: Color {
+    private var panelShadow: Color {
         Palette.black.opacity(Opacities.dimmed * Double(progress))
     }
 
