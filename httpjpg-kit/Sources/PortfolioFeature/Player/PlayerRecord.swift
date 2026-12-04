@@ -14,10 +14,6 @@ struct PlayerRecord: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
 
-    private static let degreesPerSecond = 200.0
-
-    private static let tick = 0.5
-
     // How far the record shows past the sleeve's edge, as a share of the sleeve: a sliver at rest.
     private static let playingReveal: CGFloat = 0.32
 
@@ -61,24 +57,8 @@ struct PlayerRecord: View {
     }
 
     private func record(side: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .fill(Palette.black)
-            ForEach(Self.grooveInsets, id: \.self) { inset in
-                Circle()
-                    .strokeBorder(Palette.white.opacity(Self.grooveOpacity), lineWidth: PillMetrics.hairline)
-                    .padding(side * inset)
-            }
-            cover
-                .frame(width: side * Self.labelRatio, height: side * Self.labelRatio)
-                .clipShape(Circle())
-            Circle()
-                .fill(theme.background)
-                .frame(width: side * Self.spindleRatio, height: side * Self.spindleRatio)
-        }
-        .frame(width: side, height: side)
-        .animation(reduceMotion ? nil : .linear(duration: Self.tick)) { record in
-            record.rotationEffect(.degrees(reduceMotion ? 0 : position * Self.degreesPerSecond))
+        RecordTurn(position: position, isPlaying: isPlaying) {
+            vinyl(side: side)
         }
         // The light stays where it is while the record turns under it.
         .overlay {
@@ -98,6 +78,25 @@ struct PlayerRecord: View {
                 )
                 .blendMode(.screen)
         }
+    }
+
+    private func vinyl(side: CGFloat) -> some View {
+        ZStack {
+            Circle()
+                .fill(Palette.black)
+            ForEach(Self.grooveInsets, id: \.self) { inset in
+                Circle()
+                    .strokeBorder(Palette.white.opacity(Self.grooveOpacity), lineWidth: PillMetrics.hairline)
+                    .padding(side * inset)
+            }
+            cover
+                .frame(width: side * Self.labelRatio, height: side * Self.labelRatio)
+                .clipShape(Circle())
+            Circle()
+                .fill(theme.background)
+                .frame(width: side * Self.spindleRatio, height: side * Self.spindleRatio)
+        }
+        .frame(width: side, height: side)
     }
 
     @ViewBuilder

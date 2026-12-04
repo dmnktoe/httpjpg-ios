@@ -33,6 +33,7 @@ struct NowPlayingAccessory: View {
                         NowPlayingDisc(
                             artwork: player.artwork,
                             position: player.currentTime,
+                            isPlaying: player.isPlaying,
                             progress: progress,
                             glow: glow
                         )
@@ -137,17 +138,11 @@ struct NowPlayingAccessory: View {
 private struct NowPlayingDisc: View {
     let artwork: UIImage?
     let position: TimeInterval
+    let isPlaying: Bool
     let progress: Double
     let glow: Color
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
-
-    // 33⅓ rpm, turned by the playhead rather than a clock: a pause stops the record and a seek spins it.
-    private static let degreesPerSecond = 200.0
-
-    // The player publishes its time twice a second; a linear step of the same length keeps the turn smooth.
-    private static let tick = 0.5
 
     private static let spindleRatio: CGFloat = 0.22
 
@@ -174,6 +169,12 @@ private struct NowPlayingDisc: View {
     }
 
     private var record: some View {
+        RecordTurn(position: position, isPlaying: isPlaying) {
+            label
+        }
+    }
+
+    private var label: some View {
         cover
             .frame(width: diameter, height: diameter)
             .clipShape(Circle())
@@ -186,11 +187,6 @@ private struct NowPlayingDisc: View {
                 Circle()
                     .fill(theme.background)
                     .frame(width: diameter * Self.spindleRatio, height: diameter * Self.spindleRatio)
-            }
-            // Scoped to the turn alone: an animation keyed on the playhead also caught the accessory's
-            // own moves between its placements and dragged the record out of it.
-            .animation(reduceMotion ? nil : .linear(duration: Self.tick)) { record in
-                record.rotationEffect(.degrees(reduceMotion ? 0 : position * Self.degreesPerSecond))
             }
     }
 
