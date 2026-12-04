@@ -113,7 +113,7 @@ public struct RootView: View {
         }
         .tint(accent)
         .minimizesTabBarOnScroll()
-        .nowPlayingAccessory(player, accent: accent, zoom: playerZoom)
+        .nowPlayingAccessory(player, zoom: playerZoom)
     }
 
     // A tap on the selected tab writes the same value again: that is the re-tap that pops to the root
@@ -176,10 +176,10 @@ private extension View {
     }
 
     @ViewBuilder
-    func nowPlayingAccessory(_ player: AudioPlayerModel, accent: Color, zoom: Namespace.ID) -> some View {
+    func nowPlayingAccessory(_ player: AudioPlayerModel, zoom: Namespace.ID) -> some View {
         if #available(iOS 26.1, *) {
             tabViewBottomAccessory(isEnabled: player.track != nil) {
-                NowPlayingAccessory(player: player, accent: accent, zoom: zoom)
+                NowPlayingAccessory(player: player, zoom: zoom)
             }
         } else {
             self

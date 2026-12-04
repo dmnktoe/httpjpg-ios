@@ -10,8 +10,6 @@ import UIKit
 struct NowPlayingAccessory: View {
     let player: AudioPlayerModel
 
-    let accent: Color
-
     let zoom: Namespace.ID
 
     static let zoomID = "now-playing"
@@ -36,7 +34,7 @@ struct NowPlayingAccessory: View {
                             artwork: player.artwork,
                             position: player.currentTime,
                             progress: progress,
-                            accent: accent
+                            glow: glow
                         )
                         titles(track)
                     }
@@ -47,7 +45,7 @@ struct NowPlayingAccessory: View {
                 .accessibilityHint("Opens the full player")
 
                 if !isInline {
-                    NowPlayingEqualizer(isPlaying: player.isPlaying, color: accent)
+                    PlayingSparkles(isPlaying: player.isPlaying)
                 }
                 playPause
                 if !isInline {
@@ -109,6 +107,10 @@ struct NowPlayingAccessory: View {
         .accessibilityLabel("Stop playback")
     }
 
+    private var glow: Color {
+        player.artworkColor?.fill ?? theme.foreground
+    }
+
     private var progress: Double {
         guard player.duration > 0 else { return 0 }
         return min(max(player.currentTime / player.duration, 0), 1)
@@ -136,7 +138,7 @@ private struct NowPlayingDisc: View {
     let artwork: UIImage?
     let position: TimeInterval
     let progress: Double
-    let accent: Color
+    let glow: Color
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
@@ -162,7 +164,7 @@ private struct NowPlayingDisc: View {
             // A half-second step moves the ring by a degree or so: it needs no animation of its own.
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(accent, style: StrokeStyle(lineWidth: PillMetrics.hairline * 2, lineCap: .round))
+                .stroke(glow, style: StrokeStyle(lineWidth: PillMetrics.hairline * 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             record
                 .padding(Spacing.s1)
@@ -207,36 +209,5 @@ private struct NowPlayingDisc: View {
                         .offset(y: -diameter / 4)
                 }
         }
-    }
-}
-
-private struct NowPlayingEqualizer: View {
-    let isPlaying: Bool
-    let color: Color
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let levels = Array("▁▂▃▄▅▆▇")
-
-    private static let frame: TimeInterval = 0.16
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: Self.frame, paused: !isPlaying || reduceMotion)) { context in
-            Text(bars(at: context.date))
-                .font(Typography.mono(Typography.Size.sm))
-                .foregroundStyle(color)
-                .opacity(isPlaying ? 1 : Opacities.dimmed)
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func bars(at date: Date) -> String {
-        guard isPlaying else { return "▁▁▁" }
-        guard !reduceMotion else { return "▃▅▂" }
-        let step = Int(date.timeIntervalSinceReferenceDate / Self.frame)
-        let bars = (0..<3).map { bar in
-            Self.levels[(step * (bar + 3) + bar * 5) % Self.levels.count]
-        }
-        return String(bars)
     }
 }
