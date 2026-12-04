@@ -11,28 +11,25 @@ struct StatusSheet: View {
     private static let beamLinger: Duration = .seconds(3)
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: Spacing.s6) {
-                    MonoText(Ascii.dividerStars, size: Typography.Size.sm, opacity: Opacities.muted)
-                        .padding(.top, Spacing.s8)
+        VStack(spacing: Spacing.s6) {
+            VStack(spacing: Spacing.s2) {
+                MonoText(Ascii.dividerStars, size: Typography.Size.sm, opacity: Opacities.muted)
 
-                    ScrambleText("status", alignment: .center) { text in
-                        Headline(text, level: .three, alignment: .center)
-                    }
-
-                    readout
-
-                    Spacer(minLength: 0)
-
-                    MonoText(Ascii.tape, size: Typography.Size.xxs, opacity: Opacities.tape)
-                        .lineLimit(1)
-                        .padding(.bottom, Spacing.s6)
+                ScrambleText("status", alignment: .center) { text in
+                    Headline(text, level: .three, alignment: .center)
                 }
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.top, Spacing.s8)
+
+            readout
+
+            Spacer(minLength: 0)
+
+            MonoText(Ascii.tape, size: Typography.Size.xxs, opacity: Opacities.tape)
+                .lineLimit(1)
+                .padding(.bottom, Spacing.s6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageTheme(theme)
         .pageSurface(theme)
         .presentationDetents([.medium])
