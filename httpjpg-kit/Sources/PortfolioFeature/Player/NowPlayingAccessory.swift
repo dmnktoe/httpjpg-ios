@@ -36,8 +36,7 @@ struct NowPlayingAccessory: View {
                             artwork: player.artwork,
                             position: player.currentTime,
                             progress: progress,
-                            accent: accent,
-                            diameter: isInline ? Spacing.s6 : Spacing.s8
+                            accent: accent
                         )
                         titles(track)
                     }
@@ -138,7 +137,6 @@ private struct NowPlayingDisc: View {
     let position: TimeInterval
     let progress: Double
     let accent: Color
-    let diameter: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
@@ -153,15 +151,19 @@ private struct NowPlayingDisc: View {
 
     private static let grooveRatio: CGFloat = 0.62
 
+    // One size in both placements: the system morphs the accessory between them, and a record that
+    // resized inside the morph sprang out of it.
+    private let diameter = Spacing.s6
+
     var body: some View {
         ZStack {
             Circle()
                 .stroke(theme.foreground.opacity(Opacities.tape), lineWidth: PillMetrics.hairline * 2)
+            // A half-second step moves the ring by a degree or so: it needs no animation of its own.
             Circle()
                 .trim(from: 0, to: progress)
                 .stroke(accent, style: StrokeStyle(lineWidth: PillMetrics.hairline * 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: Self.tick), value: progress)
             record
                 .padding(Spacing.s1)
         }
@@ -183,8 +185,11 @@ private struct NowPlayingDisc: View {
                     .fill(theme.background)
                     .frame(width: diameter * Self.spindleRatio, height: diameter * Self.spindleRatio)
             }
-            .rotationEffect(.degrees(reduceMotion ? 0 : position * Self.degreesPerSecond))
-            .animation(reduceMotion ? nil : .linear(duration: Self.tick), value: position)
+            // Scoped to the turn alone: an animation keyed on the playhead also caught the accessory's
+            // own moves between its placements and dragged the record out of it.
+            .animation(reduceMotion ? nil : .linear(duration: Self.tick)) { record in
+                record.rotationEffect(.degrees(reduceMotion ? 0 : position * Self.degreesPerSecond))
+            }
     }
 
     @ViewBuilder
