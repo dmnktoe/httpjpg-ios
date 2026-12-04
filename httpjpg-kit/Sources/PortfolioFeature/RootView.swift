@@ -16,6 +16,10 @@ public struct RootView: View {
 
     @Namespace private var playerZoom
 
+    // Follows whether a track is loaded, but inside an animation: the player sets the track plainly, and
+    // the accessory then snapped into the tab bar.
+    @State private var showsNowPlaying = false
+
     public init(configuration: StoryblokConfiguration) {
         model = AppModel(configuration: configuration)
         NavigationBarStyle.install()
@@ -117,7 +121,10 @@ public struct RootView: View {
         }
         .tint(accent)
         .minimizesTabBarOnScroll()
-        .nowPlayingAccessory(player, zoom: playerZoom)
+        .nowPlayingAccessory(player, isEnabled: showsNowPlaying, zoom: playerZoom)
+        .onChange(of: player.track != nil, initial: true) { _, hasTrack in
+            withAnimation(Motion.navigate) { showsNowPlaying = hasTrack }
+        }
     }
 
     // A tap on the selected tab writes the same value again: that is the re-tap that pops to the root
@@ -180,9 +187,9 @@ private extension View {
     }
 
     @ViewBuilder
-    func nowPlayingAccessory(_ player: AudioPlayerModel, zoom: Namespace.ID) -> some View {
+    func nowPlayingAccessory(_ player: AudioPlayerModel, isEnabled: Bool, zoom: Namespace.ID) -> some View {
         if #available(iOS 26.1, *) {
-            tabViewBottomAccessory(isEnabled: player.track != nil) {
+            tabViewBottomAccessory(isEnabled: isEnabled) {
                 NowPlayingAccessory(player: player, zoom: zoom)
             }
         } else {

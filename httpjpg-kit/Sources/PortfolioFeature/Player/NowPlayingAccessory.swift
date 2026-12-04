@@ -19,12 +19,16 @@ struct NowPlayingAccessory: View {
 
     @State private var playPauseTaps = 0
 
+    // Stop clears the track at once while the accessory is still animating out: it leaves with the last
+    // track on it instead of as an empty capsule.
+    @State private var leavingTrack: AudioTrack?
+
     private var isInline: Bool {
         placement == .inline
     }
 
     var body: some View {
-        if let track = player.track {
+        if let track = player.track ?? leavingTrack {
             HStack(spacing: isInline ? Spacing.s2 : Spacing.s3) {
                 Button {
                     player.isExpanded = true
@@ -56,6 +60,9 @@ struct NowPlayingAccessory: View {
             .background(alignment: .leading) { progressFill }
             .foregroundStyle(theme.foreground)
             .matchedTransitionSource(id: Self.zoomID, in: zoom)
+            .onChange(of: player.track?.id, initial: true) {
+                if let track = player.track { leavingTrack = track }
+            }
         }
     }
 
