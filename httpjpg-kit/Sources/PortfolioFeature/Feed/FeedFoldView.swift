@@ -168,30 +168,45 @@ struct FeedFoldView: View {
         .padding(.horizontal, PageLayout.gutter)
     }
 
+    // The grid page opens with the feed's own header, as the list does when the device lies flat.
     private var grid: some View {
         ScrollView {
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: Self.gridSpacing), count: 2),
-                spacing: Self.gridSpacing
-            ) {
-                ForEach(posts) { item in
-                    Button {
-                        selection = item.id
-                    } label: {
-                        FeedGridCell(post: item, columns: 2)
-                            .overlay {
-                                if item.id == post.id {
-                                    Rectangle().strokeBorder(theme.foreground, lineWidth: Spacing.s1)
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(item.id == post.id ? .isSelected : [])
-                }
+            VStack(spacing: Spacing.s6) {
+                FeedProfileHeader(
+                    name: app.config.authorName,
+                    avatarURL: app.config.authorAvatarURL,
+                    postCount: model.postCountLabel,
+                    ticker: FeedModel.tickerLines(from: posts)
+                )
+                .environment(\.viewportWidth, fold.minX)
+                postGrid
             }
+            .padding(.top, Spacing.s4)
             .padding(.bottom, Spacing.s4)
         }
         .hiddenScrollEdges(.top)
+    }
+
+    private var postGrid: some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: Self.gridSpacing), count: 2),
+            spacing: Self.gridSpacing
+        ) {
+            ForEach(posts) { item in
+                Button {
+                    selection = item.id
+                } label: {
+                    FeedGridCell(post: item, columns: 2)
+                        .overlay {
+                            if item.id == post.id {
+                                Rectangle().strokeBorder(theme.foreground, lineWidth: Spacing.s1)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(item.id == post.id ? .isSelected : [])
+            }
+        }
     }
 
     private var swipe: some Gesture {
