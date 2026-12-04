@@ -25,6 +25,8 @@ public enum WorkCardAdapter {
                     return WorkCardImage(
                         id: entry.filename,
                         url: nil,
+                        copyright: entry.copyright,
+                        copyrightSource: entry.source,
                         videoURL: URL(string: entry.filename)
                     )
                 }
@@ -33,7 +35,9 @@ public enum WorkCardAdapter {
                     focus: nil,
                     alt: item.title,
                     targetWidth: targetWidth,
-                    scale: scale
+                    scale: scale,
+                    copyright: entry.copyright,
+                    copyrightSource: entry.source
                 )
             },
             externalURL: item.externalURL
