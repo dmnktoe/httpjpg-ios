@@ -163,6 +163,21 @@ final class WorkItemTests: XCTestCase {
         XCTAssertNil(item.accentColor)
     }
 
+    func testMediaKeepsEachAssetsCredit() throws {
+        let item = WorkItem(story: try story(
+            slug: "atlas",
+            fullSlug: "work/atlas",
+            content: """
+            {"_uid":"w1","component":"work","title":"Atlas",
+             "images":[{"filename":"https://a.storyblok.com/f/1/x/a.jpg","copyright":"Jane Doe","source":"Archiv"},
+                       {"filename":"https://a.storyblok.com/f/1/x/b.jpg","copyright":"","source":""}]}
+            """
+        ))
+
+        XCTAssertEqual(item.media.map(\.copyright), ["Jane Doe", nil])
+        XCTAssertEqual(item.media.map(\.source), ["Archiv", nil])
+    }
+
     func testWorkPublishedBeforeTheToggleStaysListed() throws {
         let item = WorkItem(story: try story(slug: "atlas", fullSlug: "work/atlas", content: workContent))
         XCTAssertTrue(item.isListedInApp)

@@ -70,10 +70,14 @@ public struct WorkItem: Identifiable, Hashable, Sendable {
 public struct WorkMedia: Hashable, Sendable {
     public let filename: String
     public let isVideo: Bool
+    public let copyright: String?
+    public let source: String?
 
-    public init(filename: String, isVideo: Bool) {
+    public init(filename: String, isVideo: Bool, copyright: String? = nil, source: String? = nil) {
         self.filename = filename
         self.isVideo = isVideo
+        self.copyright = copyright
+        self.source = source
     }
 }
 
@@ -90,7 +94,14 @@ public extension WorkItem {
         let media = content.images
             .filter { !$0.isEmpty }
             .compactMap { asset in
-                asset.filename.map { WorkMedia(filename: $0, isVideo: asset.isVideo) }
+                asset.filename.map {
+                    WorkMedia(
+                        filename: $0,
+                        isVideo: asset.isVideo,
+                        copyright: asset.copyrightText,
+                        source: asset.sourceText
+                    )
+                }
             }
 
         self.init(
