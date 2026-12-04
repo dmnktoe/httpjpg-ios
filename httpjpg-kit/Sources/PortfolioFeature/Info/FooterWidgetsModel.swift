@@ -19,7 +19,6 @@ final class FooterWidgetsModel {
     private(set) var timeline: XTimeline?
     private(set) var trophy: PsnTrophy?
     private(set) var schalke: SchalkeStatus?
-    private(set) var weather: WeatherNow?
 
     private(set) var isLoaded = false
 
@@ -39,9 +38,8 @@ final class FooterWidgetsModel {
         async let latestSteam = loadSteam()
         async let latestYoutube = loadYoutube()
         async let latestGithub = loadGithub()
-        async let now = api.weather()
-        let (loadedPresence, loadedFilm, loadedRecord, loadedTimeline, loadedTrophy, loadedWeather) =
-            await (presence, latestFilm, latestRecord, latestTimeline, latestTrophy, now)
+        let (loadedPresence, loadedFilm, loadedRecord, loadedTimeline, loadedTrophy) =
+            await (presence, latestFilm, latestRecord, latestTimeline, latestTrophy)
         let loadedSchalke = await latestSchalke
         let (loadedListens, loadedSteam, loadedYoutube, loadedGithub) =
             await (latestListens, latestSteam, latestYoutube, latestGithub)
@@ -56,7 +54,6 @@ final class FooterWidgetsModel {
         timeline = loadedTimeline
         trophy = loadedTrophy
         schalke = loadedSchalke
-        weather = loadedWeather
         isLoaded = true
     }
 

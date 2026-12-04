@@ -1,4 +1,3 @@
-import Combine
 import DesignSystem
 import StoryblokCore
 import SwiftUI
@@ -22,7 +21,6 @@ struct FooterWidgets: View {
                 ForEach(folded(pendingLabels), id: \.self) { placeholderLine(label: $0) }
                 moreButton(lineCount: pendingLabels.count)
             }
-            ClockLine(weather: model.weather)
         }
         .frame(maxWidth: .infinity)
         .animation(Motion.stateChange, value: model.isLoaded)
@@ -518,53 +516,6 @@ private struct SchalkeLine: View {
             return "unchanged"
         }
         return "\(standing.trend.rawValue) from \(previous)."
-    }
-}
-
-private struct ClockLine: View {
-    let weather: WeatherNow?
-
-    @State private var now = Date()
-
-    private static let homeTimeZone = TimeZone(identifier: "Europe/Berlin") ?? .gmt
-
-    private static let clock: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_GB")
-        formatter.timeZone = homeTimeZone
-        formatter.dateFormat = "HH:mm:ss"
-        return formatter
-    }()
-
-    var body: some View {
-        FooterStatusLine(label: nil) {
-            Text(Self.clock.string(from: now))
-            Text(offset).opacity(Opacities.subtle)
-            if let weather, let emoji = weather.emoji {
-                Text("·").opacity(Opacities.subtle)
-                Text(emoji)
-                if let temperature = weather.temperature {
-                    Text("\(Int(temperature.rounded()))°")
-                }
-                if let condition = weather.condition, !condition.isEmpty {
-                    Text(condition)
-                        .lineLimit(1)
-                        .opacity(Opacities.muted)
-                }
-            }
-        }
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
-    }
-
-    private var offset: String {
-        let seconds = Self.homeTimeZone.secondsFromGMT(for: now)
-        if seconds == 0 { return "UTC" }
-        let hours = seconds / 3600
-        let minutes = abs(seconds % 3600) / 60
-        let sign = seconds < 0 ? "-" : "+"
-        return minutes == 0
-            ? "UTC\(sign)\(abs(hours))"
-            : String(format: "UTC%@%d:%02d", sign, abs(hours), minutes)
     }
 }
 
