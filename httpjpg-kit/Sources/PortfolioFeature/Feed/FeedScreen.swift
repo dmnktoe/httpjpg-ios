@@ -5,12 +5,15 @@ import Tokens
 
 struct FeedScreen: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
+    @Environment(\.viewportWidth) private var viewportWidth
+    @Environment(\.viewportHeight) private var viewportHeight
     @Environment(\.pageTheme) private var theme
 
     @State private var isSigningIn = false
     @State private var composesAfterSignIn = false
     @State private var composer: ComposerLaunch?
+    @State private var foldPostID: String?
+    @State private var unfoldsTo: String?
     @AppStorage("feed.layout") private var layoutName = FeedLayout.list.rawValue
     @Namespace private var zoom
 
@@ -34,17 +37,18 @@ struct FeedScreen: View {
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Button(action: toggleLayout) {
-                            Image(systemName: layout == .list ? "square.grid.3x3" : "rectangle.grid.1x2")
-                                .contentTransition(.symbolEffect(.replace))
+                            Label(
+                                layout == .list ? "Show as grid" : "Show as list",
+                                systemImage: layout == .list ? "square.grid.3x3" : "rectangle.grid.1x2"
+                            )
+                            .contentTransition(.symbolEffect(.replace))
                         }
                         .toolbarGlassButton(nil, fallback: .control(theme))
-                        .accessibilityLabel(layout == .list ? "Show as grid" : "Show as list")
 
                         Button(action: compose) {
-                            Image(systemName: "plus")
+                            Label("New post", systemImage: "plus")
                         }
                         .toolbarGlassButton(nil, fallback: .control(theme))
-                        .accessibilityLabel("New post")
                         .accessibilityHint(app.feedSession.isSignedIn ? "" : "Asks for the publish token first")
                     }
                 }
@@ -85,45 +89,63 @@ struct FeedScreen: View {
         case .idle, .loading:
             LoadingState(label: "feed")
         case .loaded:
-            list(model)
+            FoldReader { fold in
+                if let fold, !model.posts.isEmpty {
+                    FeedFoldView(model: model, fold: fold, selection: $foldPostID)
+                        .onDisappear { unfoldsTo = foldPostID }
+                } else {
+                    list(model)
+                }
+            }
         }
     }
 
     private func list(_ model: FeedModel) -> some View {
         ScrollToTopReader(tick: app.scrollToTopTick(for: .feed)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.s6) {
-                    FeedProfileHeader(
-                        name: app.config.authorName,
-                        avatarURL: app.config.authorAvatarURL,
-                        postCount: model.postCountLabel,
-                        ticker: FeedModel.tickerLines(from: model.posts)
-                    )
-                    if model.posts.isEmpty {
-                        AsciiState(art: Ascii.empty, label: "Nothing here yet")
-                            .frame(minHeight: 240)
-                    } else {
-                        switch layout {
-                        case .list:
-                            LazyVStack(alignment: .leading, spacing: Spacing.s10) {
-                                ForEach(model.posts) { post in
-                                    FeedPostView(post: post)
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.s6) {
+                        FeedProfileHeader(
+                            name: app.config.authorName,
+                            avatarURL: app.config.authorAvatarURL,
+                            postCount: model.postCountLabel,
+                            ticker: FeedModel.tickerLines(from: model.posts)
+                        )
+                        if model.posts.isEmpty {
+                            AsciiState(art: Ascii.empty, label: "Nothing here yet")
+                                .frame(minHeight: 240)
+                        } else {
+                            switch layout {
+                            case .list:
+                                LazyVStack(alignment: .leading, spacing: Spacing.s10) {
+                                    ForEach(model.posts) { post in
+                                        FeedPostView(post: post)
+                                    }
                                 }
+                                .frame(maxWidth: listWidth)
+                                .frame(maxWidth: .infinity)
+                                .environment(\.viewportWidth, listWidth)
+                            case .grid:
+                                grid(model)
                             }
-                        case .grid:
-                            grid(model)
-                        }
-                        if model.hasMore {
-                            loadMore(model)
+                            if model.hasMore {
+                                loadMore(model)
+                            }
                         }
                     }
+                    .padding(.top, Spacing.s4)
+                    .padding(.bottom, Spacing.s4)
+                    .scrollToTopAnchor()
                 }
-                .padding(.top, Spacing.s4)
-                .padding(.bottom, bottomBarClearance)
-                .scrollToTopAnchor()
+                .hiddenScrollEdges(.top)
+                .refreshable { await model.load(force: true) }
+                // Opening the device again lands on the post the stage showed, not back at the top.
+                .onAppear {
+                    guard let post = unfoldsTo else { return }
+                    unfoldsTo = nil
+                    reader.scrollTo(post, anchor: .top)
+                }
             }
-            .hiddenScrollEdges(.top)
-            .refreshable { await model.load(force: true) }
         }
     }
 
@@ -144,6 +166,12 @@ struct FeedScreen: View {
             layoutName = (layout == .list ? FeedLayout.grid : FeedLayout.list).rawValue
         }
         Telemetry.signal("feed.layout.changed", parameters: ["layout": layoutName])
+    }
+
+    private var listWidth: CGFloat {
+        let readingWidth = BlokContainerSize.maxWidthPoints(for: "sm") ?? viewportWidth
+        let portraitPostWidth = viewportHeight * PostBlok.Format.portraitAspectRatio
+        return min(viewportWidth, readingWidth, portraitPostWidth)
     }
 
     private func loadMore(_ model: FeedModel) -> some View {

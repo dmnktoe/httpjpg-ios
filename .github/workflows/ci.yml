@@ -90,7 +90,7 @@ jobs:
     name: Build & test
     needs: [guard]
     if: needs.guard.outputs.run == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: |
           ios_udid=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("iPhone"))] | last | .udid // empty')
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select((.name | test("iPhone")) and (.name | test("Duo") | not))] | last | .udid // empty')
           if [ -z "$ios_udid" ]; then
             runtime=$(xcrun simctl list runtimes --json \
               | jq -r '[.runtimes[] | select(.isAvailable and (.platform == "iOS" or (.identifier | test("SimRuntime.iOS"))))] | last | .identifier // empty')
@@ -130,6 +130,9 @@ jobs:
           fi
           echo "SIMULATOR=id=$ios_udid" >> "$GITHUB_ENV"
           echo "SIMULATOR_UDID=$ios_udid" >> "$GITHUB_ENV"
+          duo_udid=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("Duo"))] | last | .udid // empty')
+          echo "DUO_UDID=$duo_udid" >> "$GITHUB_ENV"
           xcrun simctl list devices available
 
       - name: Install CI tools
@@ -180,6 +183,41 @@ jobs:
           echo "Simulator httpjpg.app = ${size_kb} KiB"
         env:
           NSUnbufferedIO: YES
+
+      - name: iPhone Duo screenshots
+        id: duo
+        if: env.DUO_UDID != ''
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: bash
+        env:
+          APP_PATH: ${{ steps.build_app.outputs.app_path }}
+        run: |
+          set -uo pipefail
+          mkdir -p build/duo
+          xcrun simctl boot "$DUO_UDID" || true
+          xcrun simctl bootstatus "$DUO_UDID" -b
+          xcrun simctl install "$DUO_UDID" "$APP_PATH"
+          xcrun simctl launch "$DUO_UDID" com.yl33ly.httpjpg
+          sleep 25
+          # The Duo has two displays and simctl will not pick one: 1 is the cover. The inner one (3)
+          # stays dark, and simctl cannot unfold the device, so only the cover is taken.
+          xcrun simctl io "$DUO_UDID" screenshot --display=1 build/duo/cover.png
+          ls -la build/duo
+
+      - name: Shut down the iPhone Duo simulator
+        # Left booted, it starves every later build and test step past the job's timeout.
+        if: always() && env.DUO_UDID != ''
+        run: xcrun simctl shutdown "$DUO_UDID" || true
+
+      - name: Upload iPhone Duo screenshots
+        if: always() && steps.duo.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iphone-duo-screenshots
+          path: build/duo
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Raw build log
         if: failure() && hashFiles('build.log') != ''
@@ -339,7 +377,7 @@ jobs:
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcrun simctl install "$SIMULATOR_UDID" "$APP_PATH"
           if ! maestro --device "$SIMULATOR_UDID" test .maestro/smoke.yaml; then
-            echo "::warning::Maestro smoke failed (XCTest driver often flakes on Xcode 26 GHA images). Flow stays in .maestro/ for local runs."
+            echo "::warning::Maestro smoke failed (XCTest driver often flakes on GitHub-hosted simulators). Flow stays in .maestro/ for local runs."
             exit 1
           fi
 

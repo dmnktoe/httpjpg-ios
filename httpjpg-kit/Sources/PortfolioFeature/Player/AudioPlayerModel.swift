@@ -16,6 +16,8 @@ public final class AudioPlayerModel {
 
     public private(set) var artwork: UIImage?
 
+    public private(set) var artworkColor: ArtworkColor?
+
     public var isExpanded = false
 
     @ObservationIgnored private let player = AVPlayer()
@@ -32,6 +34,7 @@ public final class AudioPlayerModel {
             currentTime = 0
             duration = 0
             artwork = nil
+            artworkColor = nil
             player.replaceCurrentItem(with: AVPlayerItem(url: newTrack.streamURL))
             installObservers()
             loadArtwork(for: newTrack)
@@ -73,6 +76,7 @@ public final class AudioPlayerModel {
         artworkTask?.cancel()
         track = nil
         artwork = nil
+        artworkColor = nil
         isPlaying = false
         isExpanded = false
         currentTime = 0
@@ -196,6 +200,7 @@ public final class AudioPlayerModel {
             else { return }
             guard let self, self.track == track else { return }
             self.artwork = image
+            self.artworkColor = ArtworkColor.vibrant(in: image)
             self.publishNowPlaying()
         }
     }
