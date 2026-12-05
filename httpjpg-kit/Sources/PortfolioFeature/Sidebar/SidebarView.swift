@@ -14,8 +14,9 @@ struct SidebarView: View {
     var body: some View {
         projects
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .floatingTopBar { header }
+            // Read outside the bar: inside it the inset already holds the bar's own height.
+            .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .sensoryFeedback(.impact(weight: .light), trigger: externalTaps)
             .task(id: app.isSidebarOpen) {
                 guard app.isSidebarOpen else { return }
@@ -43,7 +44,7 @@ struct SidebarView: View {
     // Under a status bar the header only needs a breath of room. Where none sits above it (the iPhone Duo
     // keeps its bars on the screen's side) it would touch the edge.
     private var headerTop: CGFloat {
-        topInset < Spacing.s6 ? Spacing.s6 : Spacing.s2
+        topInset < Spacing.s8 ? Spacing.s6 : Spacing.s3
     }
 
     private var projects: some View {
