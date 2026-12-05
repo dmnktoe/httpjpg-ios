@@ -1,5 +1,6 @@
 import SwiftUI
 import Tokens
+import UIKit
 
 public struct SidebarContainer<Sidebar: View, Content: View>: View {
     private let maxWidth: CGFloat
@@ -20,6 +21,17 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     @GestureState(resetTransaction: Transaction(animation: Motion.drawer))
     private var drag = DragState()
 
+    // The page is pushed aside as a still of itself; the live page never moves. On the iPhone Duo the
+    // system stands the bars on the screen's side only for a page that fills it: a page moved, even only
+    // where it was drawn, came back with its bars on top like an ordinary iPhone, or dropped a step when
+    // they went back to the side.
+    @State private var snapshotSource = WindowSnapshotSource()
+    @State private var snapshot: UIView?
+    @State private var snapshotOpacity = 1.0
+
+    // Follows `isOpen` inside the drawer's animation, so the still can go once the page is back.
+    @State private var isPresented = false
+
     @Environment(\.viewportWidth) private var viewportWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
@@ -33,6 +45,8 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     private static var pageCorner: CGFloat { Spacing.s12 }
 
     private static var scrimOpacity: Double { 0.28 }
+
+    private static var dragSettle: Duration { .milliseconds(450) }
 
     public init(
         isOpen: Binding<Bool>,
@@ -51,7 +65,10 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     public var body: some View {
         ZStack(alignment: .leading) {
             sidebarPane
-            main
+            livePage
+            if let snapshot {
+                pushedPage(snapshot)
+            }
             pageCatcher
 
             openEdge
@@ -60,7 +77,14 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
         .background(theme.drawerBackground.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
         .environment(\.mediaHeld, ambientHeld)
-        .animation(motion, value: isOpen)
+        .onChange(of: isOpen) { _, open in present(open) }
+        .onChange(of: drag.isArmed) { _, armed in
+            if armed {
+                capture()
+            } else if !isOpen {
+                releaseAfterDrag()
+            }
+        }
     }
 
     private var sidebarPane: some View {
@@ -76,24 +100,28 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
             .simultaneousGesture(drawerDrag)
     }
 
-    // The page is pushed aside only where it is drawn. Moved through layout, UIKit worked the tab view's
-    // safe area out again from where it stood, and on the iPhone Duo, whose bars sit on the side, the page
-    // dropped a step once it came back. Nor is its scrolling switched off while the menu is open: the
-    // catcher above it takes the touches, and a scroll view switched back on re-settled under its title.
-    private var main: some View {
-        let shift = offset
-        return content
+    // Only hidden while its still stands in for it, never moved, clipped or switched off.
+    private var livePage: some View {
+        content
+            .background(WindowSnapshotSource.Anchor(source: snapshotSource))
+            .opacity(snapshot == nil ? 1 : 1 - snapshotOpacity)
+            .accessibilityHidden(isOpen)
+            .environment(\.marqueeHeld, ambientHeld)
+            .ignoresSafeArea()
+    }
+
+    private func pushedPage(_ snapshot: UIView) -> some View {
+        WindowSnapshotView(snapshot: snapshot)
             .overlay {
                 Palette.black
                     .opacity(Self.scrimOpacity * Double(progress))
-                    .allowsHitTesting(false)
-                    .ignoresSafeArea()
             }
             .clipShape(RoundedRectangle(cornerRadius: Self.pageCorner, style: .continuous))
             .shadow(color: pageShadow, radius: Spacing.s3 * progress)
-            .visualEffect { page, _ in page.offset(x: shift) }
-            .accessibilityHidden(isOpen)
-            .environment(\.marqueeHeld, ambientHeld)
+            .offset(x: offset)
+            .opacity(snapshotOpacity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
             .ignoresSafeArea()
     }
 
@@ -145,7 +173,7 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     }
 
     private var base: CGFloat {
-        isOpen ? width : 0
+        isPresented ? width : 0
     }
 
     // How far the page is pushed. It stops at the menu's width: pulled further it would open a gap.
@@ -178,5 +206,46 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
 
     private func close() {
         withAnimation(motion) { isOpen = false }
+    }
+
+    private func present(_ open: Bool) {
+        if open {
+            capture()
+            snapshotOpacity = 1
+        }
+        withAnimation(motion) {
+            isPresented = open
+        } completion: {
+            guard !isPresented, !drag.isArmed else { return }
+            release()
+        }
+    }
+
+    // Taken from the frame on screen, before the menu shows: the page as it stands, closed.
+    private func capture() {
+        guard snapshot == nil, let still = snapshotSource.snapshot() else { return }
+        snapshotOpacity = 1
+        snapshot = still
+    }
+
+    // Back in place, the still fades into the live page: the same picture, or the page a tap in the
+    // menu opened meanwhile.
+    private func release() {
+        withAnimation(Motion.stateChange) {
+            snapshotOpacity = 0
+        } completion: {
+            guard !isPresented, !drag.isArmed else { return }
+            snapshot = nil
+            snapshotOpacity = 1
+        }
+    }
+
+    // A drag that let go short of opening springs back on the gesture's own reset, which reports no end.
+    private func releaseAfterDrag() {
+        Task {
+            try? await Task.sleep(for: Self.dragSettle)
+            guard !isOpen, !isPresented, !drag.isArmed else { return }
+            release()
+        }
     }
 }
