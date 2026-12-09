@@ -27,6 +27,7 @@ enum VideoExport {
             try? FileManager.default.removeItem(at: output)
             throw Failure.failed
         }
+        // The sharing filter is checked rather than trusted, so a copy that still names a location never goes up.
         if let kept = await locationIdentifier(in: output) {
             try? FileManager.default.removeItem(at: output)
             throw Failure.kept(kept)

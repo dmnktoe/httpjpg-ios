@@ -142,7 +142,7 @@ struct WorkIndexScreen: View {
             .accessibilityHidden(true)
     }
 
-    // Holds the filter toggle's line so the tags arriving don't push the list down.
+    // This holds the filter toggle's line, so the tags arriving do not push the list down.
     private var tagFilterPlaceholder: some View {
         Text(verbatim: "[ + ] FILTER · 0 tags")
             .font(Typography.mono(Typography.Size.xs))

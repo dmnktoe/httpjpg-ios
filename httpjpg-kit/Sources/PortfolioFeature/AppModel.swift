@@ -57,8 +57,7 @@ public final class AppModel {
 
     public private(set) var hasLoadedConfig = false
 
-    // False only until the first config arrives on a device that has never cached
-    // one; the masthead shows a skeleton then instead of the one-line fallback name.
+    // Unlike `hasLoadedConfig`, a cached config counts, so the masthead shows a skeleton only on a device that has never fetched one.
     private(set) var hasSiteConfig = false
 
     private(set) var pendingPlayback: AudioTrack?
@@ -269,8 +268,7 @@ public final class AppModel {
         }
     }
 
-    // The bottom bar sits outside the navigation stacks, so it never sees the
-    // chromeAccent a work detail sets; it repeats that screen's lookup instead.
+    // The bottom bar sits outside the navigation stacks and never sees a work's `chromeAccent`, so it repeats that screen's lookup.
     var chromeAccentToken: String? {
         guard selectedTab == .work, let route = workPath.last else { return nil }
         return workIndex.allWork.first { $0.slug == route.slug }?.accentColor ?? route.accentColor

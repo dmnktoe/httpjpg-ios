@@ -104,6 +104,7 @@ public final class LightboxController {
         return view.convert(view.bounds, to: nil)
     }
 
+    // A tap while the thumbnail's screen is pushed or popped lands on the screen zooming in or out, so opening is ignored until the transition ends.
     private func isInTransition(_ id: String) -> Bool {
         var responder: UIResponder? = sources[id]?.view
         while let current = responder {

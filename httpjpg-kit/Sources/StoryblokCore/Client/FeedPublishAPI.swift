@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 public actor FeedPublishAPI {
-    /// A Storyblok form POST, or for a video a PUT into the site's bucket (Storyblok wants a card).
+    // Storyblok stores videos only with a credit card, so a video goes up as a PUT into the site's bucket instead of a form POST.
     public struct SignedUpload: Decodable, Equatable, Sendable {
         public let id: Int?
         public let uploadURL: URL

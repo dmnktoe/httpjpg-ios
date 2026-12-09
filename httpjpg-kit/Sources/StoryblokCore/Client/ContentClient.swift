@@ -107,7 +107,7 @@ public final class ContentClient: @unchecked Sendable {
         }
     }
 
-    /// The last fetched config, however stale, so the masthead lays out with the real title on launch.
+    // Read stale on purpose, so the masthead lays out with the real title on launch.
     public func cachedSiteConfig() -> SiteConfig? {
         let request = storyRequest(at: StorySlug.config, locale: .en)
         guard let data = cache.data(for: request, allowsStale: true) else { return nil }

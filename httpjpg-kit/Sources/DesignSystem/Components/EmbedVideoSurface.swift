@@ -102,7 +102,7 @@ public struct EmbedVideoSurface: View {
                 URLQueryItem(name: "rel", value: "0"),
             ]
             if loops {
-                // YouTube ignores loop=1 unless playlist repeats the video ID.
+                // YouTube ignores `loop=1` unless `playlist` repeats the video ID.
                 items.append(URLQueryItem(name: "playlist", value: id))
             }
             return url(hostPath: "https://www.youtube.com/embed/\(id)", items: items)
@@ -176,7 +176,7 @@ private struct EmbedWebView: UIViewRepresentable {
         }
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
-        // The embed URL already asks for autoplay; WebKit must not add a second gate.
+        // The embed URL already asks for autoplay, so WebKit must not add a second gate.
         config.mediaTypesRequiringUserActionForPlayback = []
 
         let webView = WKWebView(frame: .zero, configuration: config)

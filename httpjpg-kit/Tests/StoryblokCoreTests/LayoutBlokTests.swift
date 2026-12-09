@@ -28,7 +28,7 @@ final class LayoutBlokTests: XCTestCase {
         XCTAssertEqual(blok.columnsLg, "auto")
         XCTAssertEqual(blok.columnCount(viewportWidth: 400, layoutWidth: 400, columnGap: blok.gap), 2)
         XCTAssertEqual(blok.columnCount(viewportWidth: 800, layoutWidth: 800, columnGap: blok.gap), 3)
-        // auto-fit with 200pt minimum tracks: (1200 + 16) / (200 + 16) → 5, not ceil(1200 / 200).
+        // CSS auto-fit counts the gaps: (1200 + 16) / (200 + 16) gives 5 tracks, not ceil(1200 / 200).
         XCTAssertEqual(blok.columnCount(viewportWidth: 1200, layoutWidth: 1200, columnGap: blok.gap), 5)
     }
 

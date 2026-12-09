@@ -51,7 +51,6 @@ struct FeedGridCell: View {
         return nil
     }
 
-    /// The bare tile's notes already say it is music.
     private var hasMusicMark: Bool {
         guard post.blok.music != nil else { return false }
         return !post.blok.images.isEmpty || artwork != nil

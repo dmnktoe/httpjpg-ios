@@ -22,7 +22,6 @@ public enum PillMetrics {
 
     public static let labelScaleFloor: CGFloat = 0.7
 
-    // Glass-to-selection inset, taken out of the segment padding so the bar stays as tall as a lone pill.
     public static let tabInset: CGFloat = Spacing.s1
 
     public static let scrubStretch: CGFloat = 1.04
