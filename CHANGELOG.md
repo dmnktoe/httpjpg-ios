@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0](https://github.com/dmnktoe/httpjpg-ios/compare/v1.9.0...v1.10.0) (2026-12-11)
+
+
+### Added
+
+* **feed:** drop the wordmark and set the counters on glass ([#157](https://github.com/dmnktoe/httpjpg-ios/issues/157)) ([d87af1b](https://github.com/dmnktoe/httpjpg-ios/commit/d87af1b2c79283b86fd01131c7e399c6fad46934))
+* **feed:** edit a post in a sheet that shows it, and load with Battlelog's bars ([#162](https://github.com/dmnktoe/httpjpg-ios/issues/162)) ([db398b5](https://github.com/dmnktoe/httpjpg-ios/commit/db398b519e2d8389fc9e67c4604e904eefde40a8))
+* **feed:** give grid tracks their artwork and a corner note, like the web ([#155](https://github.com/dmnktoe/httpjpg-ios/issues/155)) ([098e6f0](https://github.com/dmnktoe/httpjpg-ios/commit/098e6f0fb68cf61c068526e9bc821dbad44df7b9))
+* **lightbox:** page, zoom and swipe images away in a native lightbox ([#163](https://github.com/dmnktoe/httpjpg-ios/issues/163)) ([7e7b3bf](https://github.com/dmnktoe/httpjpg-ios/commit/7e7b3bf52a0f3252544f1c59a2e51549e6cb5d9d))
+* say how long to wait when the site or the model is busy ([#154](https://github.com/dmnktoe/httpjpg-ios/issues/154)) ([3029642](https://github.com/dmnktoe/httpjpg-ios/commit/3029642670e7b3695611863e90161c70b07df082))
+* upload feed videos to the site's R2 bucket when it says so ([#156](https://github.com/dmnktoe/httpjpg-ios/issues/156)) ([c36dcd0](https://github.com/dmnktoe/httpjpg-ios/commit/c36dcd0c3f4756909ed6b96091be6fe87c202696))
+* **work:** follow the site's work tags ([#167](https://github.com/dmnktoe/httpjpg-ios/issues/167)) ([867ed00](https://github.com/dmnktoe/httpjpg-ios/commit/867ed0044e7ca5a21682723f74eb144c63d34ffb))
+
+
+### Fixed
+
+* **feed:** tell a refused storyblok token apart from a wrong publish token ([#175](https://github.com/dmnktoe/httpjpg-ios/issues/175)) ([82283e0](https://github.com/dmnktoe/httpjpg-ios/commit/82283e0173aad2ddce8786d73d6904e36898d52d))
+* **info:** keep the status sheet's divider clear of the grabber ([#172](https://github.com/dmnktoe/httpjpg-ios/issues/172)) ([2e5587d](https://github.com/dmnktoe/httpjpg-ios/commit/2e5587d0c2c16e316beb412d77830012a02cd622))
+* **lightbox:** keep the chrome hidden until the cover is gone ([#166](https://github.com/dmnktoe/httpjpg-ios/issues/166)) ([abe7842](https://github.com/dmnktoe/httpjpg-ios/commit/abe78423bfb57046fdd80735642e6a15dc45eb97))
+* **status:** keep the half-height sheet without scrolling ([#173](https://github.com/dmnktoe/httpjpg-ios/issues/173)) ([982521f](https://github.com/dmnktoe/httpjpg-ios/commit/982521f3c6a09cab879c0595ce55c7a5c48be08d))
+* **ui:** keep a tight headline's descenders inside its frame ([#164](https://github.com/dmnktoe/httpjpg-ios/issues/164)) ([8e4eeed](https://github.com/dmnktoe/httpjpg-ios/commit/8e4eeede9e8c6e096c0e6c646fa2e7d5cefdcadb))
+* **work:** show the copyright in the work list's card slider ([#171](https://github.com/dmnktoe/httpjpg-ios/issues/171)) ([8588853](https://github.com/dmnktoe/httpjpg-ios/commit/85888533997608e7973590fc64211c0c0bc9c290))
+
+
+### Changed
+
+* **feed:** a hairline ring around the profile avatar ([#165](https://github.com/dmnktoe/httpjpg-ios/issues/165)) ([ab60ef8](https://github.com/dmnktoe/httpjpg-ios/commit/ab60ef888b06aa885c0afff4680753448fe6ff5a))
+* **status:** read the scrobble line from ListenBrainz ([#160](https://github.com/dmnktoe/httpjpg-ios/issues/160)) ([9220c77](https://github.com/dmnktoe/httpjpg-ios/commit/9220c777e4e000c748dd0b78d3ab7cc13a022b49))
+
 ## [1.9.0](https://github.com/dmnktoe/httpjpg-ios/compare/v1.8.0...v1.9.0) (2026-11-27)
 
 
