@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.1](https://github.com/dmnktoe/httpjpg-ios/compare/v1.10.0...v1.10.1) (2026-12-11)
+
+
+### Dependencies
+
+* update dependency telemetrydeck/swiftsdk to from: "2.14.3" ([#176](https://github.com/dmnktoe/httpjpg-ios/issues/176)) ([73c212f](https://github.com/dmnktoe/httpjpg-ios/commit/73c212f50c8d00453be590f44e697e1823215c9b))
+
 ## [1.10.0](https://github.com/dmnktoe/httpjpg-ios/compare/v1.9.0...v1.10.0) (2026-12-11)
 
 
