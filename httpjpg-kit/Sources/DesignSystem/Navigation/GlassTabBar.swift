@@ -61,7 +61,6 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
 
     private static var glassID: String { "tab-bar" }
 
-    // The finger leads, like the system tab bar's lens: selection follows a touch, commits on release.
     private var highlighted: Item {
         scrubbed ?? selection
     }
@@ -108,8 +107,7 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
             .onEnded { value in
                 let target = item(at: value.location.x) ?? selection
                 scrubbed = nil
-                // A tap on the current tab still reaches onSelect (scroll to top,
-                // pop to root); a scrub that wanders back home does not.
+                // A tap on the current tab still reaches `onSelect` (scroll to top, pop to root), but a scrub that wanders back home does not.
                 let isTap = abs(value.translation.width) < PillMetrics.tapSlop
                 if isTap || target != selection {
                     onSelect(target)
@@ -117,7 +115,6 @@ public struct GlassTabBar<Item: Hashable, Label: View>: View {
             }
     }
 
-    // Segments hug their labels, so widths differ; a touch past either end takes the nearest one.
     private func item(at x: CGFloat) -> Item? {
         let laidOut = items.filter { segmentFrames[$0] != nil }
         return laidOut.first { x < segmentFrames[$0]?.maxX ?? 0 } ?? laidOut.last

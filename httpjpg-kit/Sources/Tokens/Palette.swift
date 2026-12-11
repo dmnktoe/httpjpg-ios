@@ -1,7 +1,7 @@
 import SwiftUI
 
 public struct ColorRamp: Sendable {
-    // Contrast calculations need RGB channels, which SwiftUI Color does not expose.
+    // Contrast calculations need RGB channels, which SwiftUI's Color does not expose.
     private let hexes: [Int: UInt32]
 
     public let s50: Color
@@ -172,7 +172,7 @@ public enum Palette {
         return UInt32(expanded, radix: 16)
     }
 
-    // WCAG’s 0.179 flip left mid-dark brand colors with illegible black glyphs.
+    // WCAG's 0.179 flip left mid-dark brand colours with illegible black glyphs.
     private static let lightForegroundLuminance = 0.4
 
     private static func prefersLightForeground(hex: UInt32) -> Bool {

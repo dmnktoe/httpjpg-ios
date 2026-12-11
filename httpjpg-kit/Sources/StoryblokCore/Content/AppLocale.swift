@@ -8,7 +8,7 @@ public enum AppLocale: String, CaseIterable, Sendable, Identifiable {
 
     public var pickerLabel: String { rawValue.uppercased() }
 
-    // Storyblok returns 404 when the space-default locale is sent as language=en.
+    // Storyblok answers 404 when the space's default locale is sent as `language=en`.
     public var storyblokLanguageParam: String? {
         self == .en ? nil : rawValue
     }

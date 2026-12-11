@@ -3,7 +3,7 @@ import AVFoundation
 public enum MediaAudioSession {
     public static func prepareSilentVideo() {
         let session = AVAudioSession.sharedInstance()
-        // Silent video must not replace the exclusive session used by the in-app player.
+        // Silent video must not replace the exclusive session the in-app player uses.
         if isExclusivePlayback(session) { return }
         guard session.category != .ambient else { return }
         try? session.setCategory(.ambient, mode: .default)

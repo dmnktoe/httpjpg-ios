@@ -26,7 +26,6 @@ struct RecentSearches {
         return next
     }
 
-    /// Case-insensitive, the way `remember` dedupes.
     @discardableResult
     func forget(_ query: String) -> [String] {
         let next = all.filter { $0.caseInsensitiveCompare(query) != .orderedSame }

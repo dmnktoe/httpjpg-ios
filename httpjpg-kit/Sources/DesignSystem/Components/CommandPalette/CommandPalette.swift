@@ -80,7 +80,7 @@ public struct CommandPalette: View {
     private var resultsScroll: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                // Eager: a lazy stack went blank when a shorter answer replaced a longer one.
+                // Eager, because a lazy stack went blank when a shorter answer replaced a longer one.
                 VStack(alignment: .leading, spacing: Spacing.s5) {
                     if showsAnswerPanel {
                         answerPanel
@@ -243,7 +243,6 @@ public struct CommandPalette: View {
                 .opacity(Opacities.subtle)
                 .accessibilityHidden(true)
 
-            // The eyebrow already says "search the site"; the hint adds only the how.
             Text(isAskAvailable ? "type to filter · enter to ask" : "type to filter")
                 .font(Typography.mono(Typography.Size.sm))
                 .foregroundStyle(theme.muted)
@@ -305,7 +304,7 @@ public struct CommandPalette: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    // The server's terms belong to the results on screen; the local split only covers an older deployment.
+    // The server's terms belong to the results on screen, and the local split only covers an older deployment.
     private var terms: [String] {
         highlightTerms.isEmpty ? CommandPaletteHighlight.terms(in: query) : highlightTerms
     }
@@ -338,7 +337,7 @@ public struct CommandPalette: View {
     }
 }
 
-/// Lets the recent rows swipe outside a List. iOS 27 SDK only, so Xcode 26 (Swift 6.3) skips it at compile time.
+// The API exists only in the iOS 27 SDK, so Xcode 26 skips it at compile time.
 private struct SwipeActionsContainerIfAvailable: ViewModifier {
     func body(content: Content) -> some View {
         #if compiler(>=6.4)

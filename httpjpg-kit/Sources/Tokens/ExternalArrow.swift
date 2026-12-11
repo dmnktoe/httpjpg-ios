@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ExternalArrow {
-    // Helvetica lacks ↗, so VS-15 prevents fallback to Apple Color Emoji.
+    // Helvetica lacks ↗, so VS-15 keeps it from falling back to Apple Color Emoji.
     public static let glyph = "↗\u{FE0E}"
 
     public static func preferringText(_ string: String) -> String {

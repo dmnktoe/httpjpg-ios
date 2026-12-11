@@ -85,6 +85,7 @@ enum ImageExport {
 
     static func whole(original: Data, preview: UIImage) -> File? {
         let fileKind = Self.kind(of: original)
+        // Storyblok's WebP renditions keep the raw pixels and browsers ignore the orientation tag in WebP, so only an upright file goes up as it is.
         if isUpright(original),
            let fileExtension = fileKind.fileExtension,
            let contentType = fileKind.contentType,

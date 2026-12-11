@@ -148,7 +148,7 @@ public final class AudioPlayerModel {
         guard remoteCommandsInstalled else { return }
         remoteCommandsInstalled = false
         let center = MPRemoteCommandCenter.shared()
-        // nil removes every target this process registered for the command.
+        // Passing nil removes every target this process registered for the command.
         center.playCommand.removeTarget(nil)
         center.pauseCommand.removeTarget(nil)
         center.togglePlayPauseCommand.removeTarget(nil)
