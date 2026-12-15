@@ -11,9 +11,6 @@ struct StatusSheet: View {
 
     private static let beamLinger: Duration = .seconds(3)
 
-    // A detent's height is measured inside the sheet's safe area, so the content's own height fits it
-    // exactly and nothing scrolls. Only where the screen is shorter (iPhone Duo, landscape) does the
-    // system cap the sheet, and the readout scrolls there.
     var body: some View {
         ScrollView {
             content
