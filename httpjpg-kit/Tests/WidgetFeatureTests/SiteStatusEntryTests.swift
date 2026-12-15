@@ -175,13 +175,14 @@ final class SiteStatusEntryTests: XCTestCase {
             date: .now,
             record: try decode(#"{"title": "Endtroducing.....", "artist": "DJ Shadow"}"#),
             listens: try decode(#"{"tracks": [{"title": "Teardrop", "artist": "Massive Attack"}]}"#),
+            spotify: try decode(#"{"track": {"title": "Angel", "artist": "Massive Attack", "isPlaying": false}}"#),
             steam: try decode(#"{"profile": {}, "games": [{"appId": 10, "name": "Counter-Strike"}]}"#),
             youtube: try decode(#"{"channel": {"title": "httpjpg"}, "videos": [{"title": "Studio tour"}]}"#),
             github: try decode(#"{"profile": {}, "activity": [{"verb": "starred", "repo": "x/y"}]}"#),
             reddit: RedditKarma(username: "dmnktoe", karma: 12345)
         )
 
-        XCTAssertEqual(entry.lines.map(\.id), ["discogs", "listenbrainz", "steam", "youtube", "github", "reddit"])
+        XCTAssertEqual(entry.lines.map(\.id), ["discogs", "listenbrainz", "spotify", "steam", "youtube", "github", "reddit"])
         XCTAssertEqual(entry.lines.last?.detail, "12.3K karma")
     }
 
@@ -200,6 +201,35 @@ final class SiteStatusEntryTests: XCTestCase {
         XCTAssertEqual(line.text, "Angel")
         XCTAssertEqual(line.detail, "Massive Attack ▶")
         XCTAssertEqual(line.date, now)
+    }
+
+    func testTheSpotifyTrackThatIsOnSortsAsTheNewestLine() throws {
+        let now = try XCTUnwrap(StoryblokDate.parse("2026-11-25T10:00:00Z"))
+        let entry = SiteStatusEntry(
+            date: now,
+            film: try decode(#"{"title": "Babystar", "watchedDate": "2026-11-24"}"#),
+            spotify: try decode(
+                #"{"track": {"title": "Angel", "artist": "Massive Attack", "image": "data:image/png;base64,Y292ZXI=", "isPlaying": true}}"#
+            )
+        )
+
+        let line = try XCTUnwrap(entry.lines.first)
+        XCTAssertEqual(line.id, "spotify")
+        XCTAssertEqual(line.text, "Angel")
+        XCTAssertEqual(line.detail, "Massive Attack ▶")
+        XCTAssertEqual(line.leadingImage, Data("cover".utf8))
+        XCTAssertEqual(line.date, now)
+    }
+
+    func testAPausedSpotifyTrackSaysSoAndCarriesNoDate() throws {
+        let paused: SpotifyStatus = try decode(#"{"track": {"title": "Angel", "artist": "Massive Attack", "isPlaying": false}}"#)
+        let silent: SpotifyStatus = try decode(#"{"track": null}"#)
+
+        let line = try XCTUnwrap(SiteStatusLine(spotify: paused))
+
+        XCTAssertEqual(line.detail, "Massive Attack · paused")
+        XCTAssertNil(line.date)
+        XCTAssertNil(SiteStatusLine(spotify: silent))
     }
 
     func testTheRunningSteamGameIsMarkedAndCarriesItsPlaytime() throws {

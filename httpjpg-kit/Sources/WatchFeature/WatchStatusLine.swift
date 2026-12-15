@@ -15,6 +15,7 @@ struct WatchStatusLine: Identifiable {
         var film: LetterboxdFilm?
         var record: DiscogsRelease?
         var listens: ListenbrainzListens?
+        var spotify: SpotifyStatus?
         var steam: SteamStatus?
         var youtube: YoutubeStatus?
         var github: GithubStatus?
@@ -55,6 +56,13 @@ struct WatchStatusLine: Identifiable {
                 id: "listenbrainz", label: "listenbrainz", image: track.image,
                 text: track.title, detail: track.isNowPlaying ? "\(track.artist) ▶" : track.artist,
                 isLive: track.isNowPlaying, date: track.listenedAt
+            ))
+        }
+        if let track = sources.spotify?.track {
+            lines.append(WatchStatusLine(
+                id: "spotify", label: "spotify", image: track.image,
+                text: track.title, detail: track.detail,
+                isLive: track.isPlaying
             ))
         }
         if let steam = sources.steam, let line = steam.line {
@@ -138,6 +146,7 @@ struct WatchStatusLine: Identifiable {
         async let film = flags.isLetterboxdEnabled ? await api.latestFilm() : nil
         async let record = flags.isDiscogsEnabled ? await api.latestRecord() : nil
         async let listens = flags.isListenbrainzEnabled ? await api.listenbrainzListens() : nil
+        async let spotify = flags.isSpotifyStatusEnabled ? await api.spotifyStatus() : nil
         async let steam = flags.isSteamEnabled ? await api.steamStatus() : nil
         async let youtube = flags.isYoutubeEnabled ? await api.youtubeStatus() : nil
         async let github = flags.isGithubEnabled ? await api.githubStatus() : nil
@@ -151,6 +160,7 @@ struct WatchStatusLine: Identifiable {
             film: film,
             record: record,
             listens: listens,
+            spotify: spotify,
             steam: steam,
             youtube: youtube,
             github: github,

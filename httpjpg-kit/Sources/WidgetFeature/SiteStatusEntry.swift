@@ -9,6 +9,7 @@ struct SiteStatusEntry: TimelineEntry {
     let film: LetterboxdFilm?
     let record: DiscogsRelease?
     let listens: ListenbrainzListens?
+    let spotify: SpotifyStatus?
     let steam: SteamStatus?
     let youtube: YoutubeStatus?
     let github: GithubStatus?
@@ -26,6 +27,7 @@ struct SiteStatusEntry: TimelineEntry {
         film: LetterboxdFilm? = nil,
         record: DiscogsRelease? = nil,
         listens: ListenbrainzListens? = nil,
+        spotify: SpotifyStatus? = nil,
         steam: SteamStatus? = nil,
         youtube: YoutubeStatus? = nil,
         github: GithubStatus? = nil,
@@ -41,6 +43,7 @@ struct SiteStatusEntry: TimelineEntry {
         self.film = film
         self.record = record
         self.listens = listens
+        self.spotify = spotify
         self.steam = steam
         self.youtube = youtube
         self.github = github
@@ -58,6 +61,7 @@ struct SiteStatusEntry: TimelineEntry {
             film.flatMap(SiteStatusLine.init(film:)),
             record.flatMap(SiteStatusLine.init(record:)),
             listens.flatMap { SiteStatusLine(listens: $0, now: date) },
+            spotify.flatMap { SiteStatusLine(spotify: $0, now: date) },
             steam.flatMap { SiteStatusLine(steam: $0, now: date) },
             youtube.flatMap(SiteStatusLine.init(youtube:)),
             github.flatMap(SiteStatusLine.init(github:)),

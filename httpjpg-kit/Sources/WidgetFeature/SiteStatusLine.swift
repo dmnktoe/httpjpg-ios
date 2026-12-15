@@ -123,6 +123,19 @@ struct SiteStatusLine: Identifiable {
         )
     }
 
+    init?(spotify: SpotifyStatus, now: Date = .now) {
+        guard let track = spotify.track else { return nil }
+        self.init(
+            id: "spotify",
+            label: "spotify:",
+            badge: "♪",
+            leadingImage: track.image,
+            text: track.title,
+            detail: track.detail,
+            date: track.isPlaying ? now : nil
+        )
+    }
+
     init?(steam: SteamStatus, now: Date = .now) {
         guard let line = steam.line else { return nil }
         let name = line.game?.name ?? steam.name
