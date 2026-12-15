@@ -583,6 +583,5 @@ private struct FooterStatusLine<Content: View>: View {
 }
 
 private enum FooterLineMetrics {
-    // The Letterboxd poster is the tallest thumb, and every line takes its height so the spacing stays even.
     static let height: CGFloat = Spacing.s3 * 1.5
 }
