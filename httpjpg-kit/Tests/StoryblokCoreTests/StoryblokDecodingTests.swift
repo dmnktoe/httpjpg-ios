@@ -719,6 +719,7 @@ final class StoryblokDecodingTests: XCTestCase {
         XCTAssertFalse(config.widgets.isXEnabled)
         XCTAssertFalse(config.widgets.isSchalkeEnabled)
         XCTAssertFalse(config.widgets.isListenbrainzEnabled)
+        XCTAssertFalse(config.widgets.isSpotifyStatusEnabled)
         XCTAssertFalse(config.widgets.isSteamEnabled)
         XCTAssertFalse(config.widgets.isYoutubeEnabled)
         XCTAssertFalse(config.widgets.isGithubEnabled)
@@ -731,10 +732,11 @@ final class StoryblokDecodingTests: XCTestCase {
         {"discord_enabled":false,"letterboxd_enabled":"false",
          "psn_trophy_enabled":true,"discogs_enabled":"1","x_enabled":"true",
          "schalke_enabled":"true","ask_enabled":"true",
-         "listenbrainz_enabled":true,
+         "listenbrainz_enabled":true,"spotify_status_enabled":"true",
          "steam_enabled":"true","youtube_enabled":"1","github_enabled":"false"}
         """)
         XCTAssertTrue(config.widgets.isListenbrainzEnabled)
+        XCTAssertTrue(config.widgets.isSpotifyStatusEnabled)
         XCTAssertTrue(config.widgets.isSteamEnabled)
         XCTAssertTrue(config.widgets.isYoutubeEnabled)
         XCTAssertFalse(config.widgets.isGithubEnabled)
@@ -843,6 +845,37 @@ final class StoryblokDecodingTests: XCTestCase {
         XCTAssertNil(listens.latest)
         XCTAssertNil(listens.compactTotal)
         XCTAssertNil(listens.counts)
+    }
+
+    func testSpotifyStatusReadsTheTrackThatIsOn() throws {
+        let status = try decode(SpotifyStatus.self, """
+        {"track":{"title":"Angel","artist":"Massive Attack","url":"https://open.spotify.com/track/x",
+                  "image":"data:image/png;base64,Y292ZXI=","isPlaying":true}}
+        """)
+        let track = try XCTUnwrap(status.track)
+
+        XCTAssertEqual(track.title, "Angel")
+        XCTAssertEqual(track.artist, "Massive Attack")
+        XCTAssertEqual(track.url, "https://open.spotify.com/track/x")
+        XCTAssertEqual(track.image, Data("cover".utf8))
+        XCTAssertTrue(track.isPlaying)
+        XCTAssertEqual(track.detail, "Massive Attack ▶")
+    }
+
+    func testSpotifyStatusMarksAPausedTrack() throws {
+        let status = try decode(SpotifyStatus.self, #"{"track":{"title":"Angel","artist":"Massive Attack","image":null,"url":null,"isPlaying":false}}"#)
+        let track = try XCTUnwrap(status.track)
+
+        XCTAssertFalse(track.isPlaying)
+        XCTAssertNil(track.image)
+        XCTAssertNil(track.url)
+        XCTAssertEqual(track.detail, "Massive Attack · paused")
+    }
+
+    func testSpotifyStatusIsEmptyWhenNothingIsOnOrTheTrackIsIncomplete() throws {
+        XCTAssertNil(try decode(SpotifyStatus.self, #"{"track":null}"#).track)
+        XCTAssertNil(try decode(SpotifyStatus.self, #"{}"#).track)
+        XCTAssertNil(try decode(SpotifyStatus.self, #"{"track":{"title":"Angel","artist":""}}"#).track)
     }
 
     func testSteamLeadsWithTheGameRunningNow() throws {

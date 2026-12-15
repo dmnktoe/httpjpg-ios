@@ -13,6 +13,7 @@ final class FooterWidgetsModel {
     private(set) var film: LetterboxdFilm?
     private(set) var record: DiscogsRelease?
     private(set) var listens: ListenbrainzListens?
+    private(set) var spotify: SpotifyStatus?
     private(set) var steam: SteamStatus?
     private(set) var youtube: YoutubeStatus?
     private(set) var github: GithubStatus?
@@ -35,12 +36,13 @@ final class FooterWidgetsModel {
         async let latestTrophy = loadTrophy()
         async let latestSchalke = loadSchalke()
         async let latestListens = loadListens()
+        async let latestSpotify = loadSpotify()
         async let latestSteam = loadSteam()
         async let latestYoutube = loadYoutube()
         async let latestGithub = loadGithub()
         let (loadedPresence, loadedFilm, loadedRecord, loadedTimeline, loadedTrophy) =
             await (presence, latestFilm, latestRecord, latestTimeline, latestTrophy)
-        let loadedSchalke = await latestSchalke
+        let (loadedSchalke, loadedSpotify) = await (latestSchalke, latestSpotify)
         let (loadedListens, loadedSteam, loadedYoutube, loadedGithub) =
             await (latestListens, latestSteam, latestYoutube, latestGithub)
 
@@ -48,6 +50,7 @@ final class FooterWidgetsModel {
         film = loadedFilm
         record = loadedRecord
         listens = loadedListens
+        spotify = loadedSpotify
         steam = loadedSteam
         youtube = loadedYoutube
         github = loadedGithub
@@ -75,6 +78,11 @@ final class FooterWidgetsModel {
     private func loadListens() async -> ListenbrainzListens? {
         guard flags.isListenbrainzEnabled else { return nil }
         return await api.listenbrainzListens()
+    }
+
+    private func loadSpotify() async -> SpotifyStatus? {
+        guard flags.isSpotifyStatusEnabled else { return nil }
+        return await api.spotifyStatus()
     }
 
     private func loadSteam() async -> SteamStatus? {

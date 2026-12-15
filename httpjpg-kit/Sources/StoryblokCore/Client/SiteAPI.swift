@@ -33,6 +33,10 @@ public actor SiteAPI {
         await get(ListenbrainzListens.self, path: "/api/listenbrainz")
     }
 
+    public func spotifyStatus() async -> SpotifyStatus? {
+        await get(SpotifyStatus.self, path: "/api/spotify")
+    }
+
     public func steamStatus() async -> SteamStatus? {
         await get(SteamStatus.self, path: "/api/steam")
     }

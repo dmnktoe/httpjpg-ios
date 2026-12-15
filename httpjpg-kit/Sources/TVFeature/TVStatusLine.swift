@@ -12,6 +12,7 @@ struct TVStatusLine: Identifiable, Hashable {
         film: LetterboxdFilm?,
         record: DiscogsRelease?,
         listens: ListenbrainzListens? = nil,
+        spotify: SpotifyStatus? = nil,
         steam: SteamStatus? = nil,
         youtube: YoutubeStatus? = nil,
         github: GithubStatus? = nil,
@@ -48,6 +49,14 @@ struct TVStatusLine: Identifiable, Hashable {
                 text: "listenbrainz: " + detail.joined(separator: " · "),
                 isLive: track.isNowPlaying,
                 date: track.listenedAt
+            ))
+        }
+        if let track = spotify?.track {
+            let detail = [track.title, track.artist, track.isPlaying ? "▶" : "paused"]
+            lines.append(TVStatusLine(
+                id: "spotify",
+                text: "spotify: " + detail.joined(separator: " · "),
+                isLive: track.isPlaying
             ))
         }
         if let steam, let line = steam.line {
@@ -104,6 +113,7 @@ struct TVStatusLine: Identifiable, Hashable {
         async let film = flags.isLetterboxdEnabled ? await api.latestFilm() : nil
         async let record = flags.isDiscogsEnabled ? await api.latestRecord() : nil
         async let listens = flags.isListenbrainzEnabled ? await api.listenbrainzListens() : nil
+        async let spotify = flags.isSpotifyStatusEnabled ? await api.spotifyStatus() : nil
         async let steam = flags.isSteamEnabled ? await api.steamStatus() : nil
         async let youtube = flags.isYoutubeEnabled ? await api.youtubeStatus() : nil
         async let github = flags.isGithubEnabled ? await api.githubStatus() : nil
@@ -115,6 +125,7 @@ struct TVStatusLine: Identifiable, Hashable {
             film: film,
             record: record,
             listens: listens,
+            spotify: spotify,
             steam: steam,
             youtube: youtube,
             github: github,
