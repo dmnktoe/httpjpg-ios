@@ -6,6 +6,8 @@
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
 	<string>com.yl33ly.httpjpg</string>
+	<key>WKRunsIndependentlyOfCompanionApp</key>
+	<true/>
 	<key>STORYBLOK_ACCESS_TOKEN</key>
 	<string>$(STORYBLOK_ACCESS_TOKEN)</string>
 	<key>STORYBLOK_VERSION</key>
