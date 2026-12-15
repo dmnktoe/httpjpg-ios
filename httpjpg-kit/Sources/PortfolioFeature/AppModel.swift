@@ -51,6 +51,12 @@ public final class AppModel {
 
     public var feedPath: [FeedRoute] = []
 
+    // On a wide iPad the index stands beside the page instead of sliding in (`RootView`): the menu button
+    // then folds that column away and back, and navigating leaves it where it is.
+    public var isIndexDocked = false
+
+    public var isDockedIndexHidden = false
+
     public var isSidebarOpen = false {
         didSet {
             guard isSidebarOpen, !oldValue else { return }
@@ -262,7 +268,15 @@ public final class AppModel {
     }
 
     func toggleSidebar() {
-        isSidebarOpen.toggle()
+        if isIndexDocked {
+            isDockedIndexHidden.toggle()
+        } else {
+            isSidebarOpen.toggle()
+        }
+    }
+
+    var isIndexVisible: Bool {
+        isIndexDocked ? !isDockedIndexHidden : isSidebarOpen
     }
 
     var isAtNavigationRoot: Bool {

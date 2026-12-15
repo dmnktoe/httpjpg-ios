@@ -20,6 +20,8 @@ public struct RootView: View {
     // the accessory then snapped into the tab bar.
     @State private var showsNowPlaying = false
 
+    @State private var isIndexDocked = false
+
     public init(configuration: StoryblokConfiguration) {
         model = AppModel(configuration: configuration)
         NavigationBarStyle.install()
@@ -31,15 +33,25 @@ public struct RootView: View {
         @Bindable var model = model
         @Bindable var player = player
         return ViewportReader {
-            SidebarContainer(
-                isOpen: $model.isSidebarOpen,
-                dragEnabled: model.isAtNavigationRoot
-            ) {
-                SidebarView()
-            } content: {
-                tabs
+            if isIndexDocked {
+                dockedIndex
+            } else {
+                SidebarContainer(
+                    isOpen: $model.isSidebarOpen,
+                    dragEnabled: model.isAtNavigationRoot
+                ) {
+                    SidebarView()
+                } content: {
+                    tabs
+                }
             }
         }
+        .onGeometryChange(for: Bool.self, of: { Self.docksIndex(width: $0.size.width) }) { docked in
+            isIndexDocked = docked
+            model.isIndexDocked = docked
+            if docked { model.isSidebarOpen = false }
+        }
+        .background { keyboardShortcuts }
         .sheet(isPresented: $player.isExpanded) {
             PlayerScreen(player: player)
                 .zoomsFromNowPlaying(in: playerZoom)
@@ -125,6 +137,55 @@ public struct RootView: View {
         .onChange(of: player.track != nil, initial: true) { _, hasTrack in
             withAnimation(Motion.navigate) { showsNowPlaying = hasTrack }
         }
+    }
+
+    // A wide iPad keeps the index standing beside the page, like the web's work nav from `lg` up. The
+    // page gets its own viewport, so its grids count their columns from what is left. Phones, the iPhone
+    // Duo among them, keep the menu that slides in: on the Duo a page that does not fill the screen
+    // loses the bars the system stands on its side.
+    private var dockedIndex: some View {
+        HStack(spacing: 0) {
+            if !model.isDockedIndexHidden {
+                SidebarView()
+                    .frame(width: Self.dockedIndexWidth)
+                    .background(theme.drawerBackground.ignoresSafeArea())
+                    .transition(.move(edge: .leading))
+                Rectangle()
+                    .fill(theme.border)
+                    .frame(width: 1)
+                    .ignoresSafeArea()
+            }
+            ViewportReader {
+                tabs
+            }
+        }
+        .animation(Motion.drawer, value: model.isDockedIndexHidden)
+    }
+
+    private static let dockedIndexWidth: CGFloat = 320
+
+    private static let dockedIndexMinimumWidth: CGFloat = 1000
+
+    private static func docksIndex(width: CGFloat) -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && width >= dockedIndexMinimumWidth
+    }
+
+    // With a hardware keyboard: ⌘1–3 for the tabs, ⌘K for search as on the web, ⌃⌘S for the index. The
+    // buttons only carry the shortcuts; holding ⌘ lists them under these titles.
+    private var keyboardShortcuts: some View {
+        Group {
+            ForEach(Array(AppModel.Tab.allCases.enumerated()), id: \.element) { index, tab in
+                Button(tab.accessibilityLabel) { model.select(tab: tab) }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+            }
+            Button("Search") { model.openAskSearch() }
+                .keyboardShortcut("k", modifiers: .command)
+            Button(model.isIndexVisible ? "Hide Index" : "Show Index") { model.toggleSidebar() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     // A tap on the selected tab writes the same value again: that is the re-tap that pops to the root

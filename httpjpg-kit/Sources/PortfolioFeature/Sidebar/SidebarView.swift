@@ -18,8 +18,8 @@ struct SidebarView: View {
             // Read outside the bar: inside it the inset already holds the bar's own height.
             .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { topInset = $0 }
             .sensoryFeedback(.impact(weight: .light), trigger: externalTaps)
-            .task(id: app.isSidebarOpen) {
-                guard app.isSidebarOpen else { return }
+            .task(id: app.isIndexVisible) {
+                guard app.isIndexVisible else { return }
                 await app.workIndex.load()
             }
     }
