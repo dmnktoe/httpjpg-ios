@@ -12,7 +12,7 @@ same Storyblok space the website reads. The website lives in a separate repo,
 
 - **Xcode 27** (iOS 27.1 SDK or later: iPhone Duo only goes full screen and puts bars on the
   side for apps built with it), Swift tools 6.2, `swiftLanguageMode(.v5)`, iOS 17 / watchOS 10 /
-  tvOS 17 deployment
+  tvOS 17 / macOS 14 deployment
 - **SwiftPM local package** `httpjpg-kit` — every line of real code
 - **XcodeGen** — `project.yml` is the source of truth for target structure; the
   `.xcodeproj` is checked in, regenerate with `xcodegen generate`
@@ -34,6 +34,7 @@ same Storyblok space the website reads. The website lives in a separate repo,
 | `WatchFeature` | the watchOS app's screens |
 | `TopShelfFeature` | the Apple TV Top Shelf carousel; linked by TV app *and* extension |
 | `TVFeature` | the tvOS app's screens |
+| `MacFeature` | the Mac reader's window and menu bar |
 
 Dependency direction is one-way: `Tokens` is the leaf, `DesignSystem` and
 `StoryblokCore` may depend on it, `StoryblokContent` on both, the feature layer
@@ -46,12 +47,13 @@ No umbrella re-exports: a file imports the modules it actually names, so
 both, and a file that only wants the palette imports `Tokens` alone. Reading
 the import block should tell you which layers a file touches.
 
-**Platforms.** The package builds for iOS, watchOS and tvOS, but only `Tokens`
+**Platforms.** The package builds for iOS, macOS, watchOS and tvOS, but only `Tokens`
 and `StoryblokCore` are shared: the watch adds `WatchFeature`, the TV adds
-`TVFeature` and `TopShelfFeature`, and neither links `DesignSystem`, which is
+`TVFeature` and `TopShelfFeature`, the Mac `MacFeature`, and none links `DesignSystem`, which is
 why `MarqueeLabel` and `SVGView` are `.when(platforms: [.iOS])`. Anything landing in the two shared
-targets has to compile on all three. `WatchFeature` and `TVFeature` are written
-in portable SwiftUI so the package tests type-check them on the iOS simulator
+targets has to compile on all four — the Mac has no UIKit, so `Tokens` reaches for
+`UIFont` / `UIFontMetrics` only behind `#if canImport(UIKit)`. `WatchFeature`, `TVFeature`
+and `MacFeature` are written in portable SwiftUI so the package tests type-check them on the iOS simulator
 too; the few tvOS-only calls (`.card`, `focusSection()`, the remote's move and
 play/pause commands, `TVServices`) sit behind `#if os(tvOS)` /
 `#if canImport(TVServices)`.
@@ -135,7 +137,20 @@ test when you add a tolerance.
 
 The watch and TV apps are not built by the package tests. The iOS app embeds
 the watch app, so `xcodebuild build -scheme httpjpg` compiles it for watchOS;
-the TV app stands alone and CI builds it with `-scheme httpjpg-tv`.
+the TV app stands alone and CI builds it with `-scheme httpjpg-tv`, the Mac
+app with `-scheme httpjpg-mac`.
+
+## Mac
+
+`MacRootView` is a three-column `NavigationSplitView`: the lists in the
+sidebar (Projects · Websites · Feed, with the tab bar's glyphs), the chosen
+list in the middle (works by year and numbered like the iPhone's index,
+searchable; the feed pages in as its end comes into view), the work or post on
+the right as a reading page. Clips play on the website: the reader links out.
+The menu bar (`MacCommands`) reaches the frontmost window's `MacAppModel`
+through a focused scene value, so each window keeps its own selection: ⌘1–3
+for the lists, ⌘[ / ⌘] to step, ⇧⌘S to shuffle, ⇧⌘O for the page on the web,
+⌘R to reload. The app is sandboxed with outgoing network only.
 
 ## When in Doubt
 

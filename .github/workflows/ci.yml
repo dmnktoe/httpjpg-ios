@@ -293,6 +293,29 @@ jobs:
         if: failure() && hashFiles('tv-build.log') != ''
         run: grep -n -B2 -A6 -i 'error' tv-build.log | tail -100 || tail -100 tv-build.log
 
+      - name: Build Mac app
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project httpjpg.xcodeproj \
+            -scheme httpjpg-mac \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CONTENT_SOURCE=mock \
+            STORYBLOK_ACCESS_TOKEN=mock \
+            | tee mac-build.log \
+            | { command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat; }
+        env:
+          NSUnbufferedIO: YES
+
+      - name: Raw Mac build log
+        if: failure() && hashFiles('mac-build.log') != ''
+        run: grep -n -B2 -A6 -i 'error' mac-build.log | tail -100 || tail -100 mac-build.log
+
       - name: Snapshot recording mode
         id: snapshots
         shell: bash

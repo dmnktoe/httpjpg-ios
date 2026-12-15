@@ -1,6 +1,10 @@
 import CoreText
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 public enum FontRegistry {
     static let headlineCandidates = [
@@ -39,9 +43,17 @@ public enum FontRegistry {
         if let cached = cache.withLock({ $0[candidates.joined(separator: "|")] }) {
             return cached
         }
-        let resolved = candidates.first { UIFont(name: $0, size: 12) != nil } ?? fallback
+        let resolved = candidates.first(where: isInstalled) ?? fallback
         cache.withLock { $0[candidates.joined(separator: "|")] = resolved }
         return resolved
+    }
+
+    private static func isInstalled(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        UIFont(name: name, size: 12) != nil
+        #else
+        NSFont(name: name, size: 12) != nil
+        #endif
     }
 
     private static let cache = LockedBox<[String: String]>([:])

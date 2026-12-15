@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "httpjpg-kit",
-    platforms: [.iOS(.v17), .watchOS(.v10), .tvOS(.v17)],
+    platforms: [.iOS(.v17), .macOS(.v14), .watchOS(.v10), .tvOS(.v17)],
     products: [
         .library(name: "Tokens", targets: ["Tokens"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "WatchFeature", targets: ["WatchFeature"]),
         .library(name: "TVFeature", targets: ["TVFeature"]),
         .library(name: "TopShelfFeature", targets: ["TopShelfFeature"]),
+        .library(name: "MacFeature", targets: ["MacFeature"]),
     ],
     dependencies: [
         .package(url: "https://github.com/storyblok/storyblok-swift.git", .upToNextMinor(from: "2.0.0")),
@@ -96,6 +97,11 @@ let package = Package(
             dependencies: ["StoryblokCore"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .target(
+            name: "MacFeature",
+            dependencies: ["Tokens", "StoryblokCore"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         .testTarget(
             name: "DesignSystemTests",
             dependencies: [
@@ -130,6 +136,11 @@ let package = Package(
         .testTarget(
             name: "TVFeatureTests",
             dependencies: ["TVFeature", "StoryblokCore", "TopShelfFeature"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        .testTarget(
+            name: "MacFeatureTests",
+            dependencies: ["MacFeature", "StoryblokCore"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

@@ -1,0 +1,22 @@
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = httpjpg-mac
+// Same identifier as the iPhone app, so the Mac reader joins the universal purchase.
+PRODUCT_BUNDLE_IDENTIFIER = com.yl33ly.httpjpg
+INFOPLIST_FILE = httpjpg-mac/Info.plist
+
+INFOPLIST_KEY_CFBundleDisplayName = httpjpg
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.graphics-design
+INFOPLIST_KEY_NSHumanReadableCopyright = httpjpg.com
+
+// Clears the iPhone-only keys inherited from Shared.xcconfig.
+INFOPLIST_KEY_UILaunchScreen_Generation =
+INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents =
+INFOPLIST_KEY_UISupportedInterfaceOrientations =
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad =
+TARGETED_DEVICE_FAMILY =
+
+// A sandboxed reader that only ever reads: the network out, nothing else.
+ENABLE_APP_SANDBOX = YES
+ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES
+ENABLE_HARDENED_RUNTIME = YES
