@@ -7,24 +7,21 @@ struct StatusSheet: View {
     @Environment(\.pageTheme) private var theme
 
     @State private var isSettled = false
+    @State private var contentHeight: CGFloat?
 
     private static let beamLinger: Duration = .seconds(3)
 
-    // Half height stays: where the readout fits, it is pinned to the top with the tape at the bottom. A
-    // shorter half (iPhone Duo, landscape) would push it past both edges and cut the headline under the
-    // grabber, so there it scrolls instead.
     var body: some View {
-        ViewThatFits(in: .vertical) {
+        ScrollView {
             content
-            ScrollView {
-                content
-            }
-            .scrollBounceBehavior(.basedOnSize)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                    if height > 0 { contentHeight = height.rounded(.up) }
+                }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .scrollBounceBehavior(.basedOnSize)
         .pageTheme(theme)
         .pageSurface(theme)
-        .presentationDetents([.medium])
+        .presentationDetents([detent])
         .presentationDragIndicator(.visible)
         .task(id: app.hasLoadedConfig) {
             isSettled = false
@@ -33,6 +30,11 @@ struct StatusSheet: View {
             guard !Task.isCancelled else { return }
             isSettled = true
         }
+    }
+
+    private var detent: PresentationDetent {
+        guard let contentHeight else { return .medium }
+        return .height(contentHeight)
     }
 
     private var content: some View {
@@ -48,12 +50,11 @@ struct StatusSheet: View {
 
             readout
 
-            Spacer(minLength: 0)
-
             MonoText(Ascii.tape, size: Typography.Size.xxs, opacity: Opacities.tape)
                 .lineLimit(1)
                 .padding(.bottom, Spacing.s6)
         }
+        .frame(maxWidth: .infinity)
     }
 
     private var readout: some View {
