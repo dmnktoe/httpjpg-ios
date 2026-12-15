@@ -5,6 +5,7 @@ options:
     iOS: "17.0"
     watchOS: "10.0"
     tvOS: "17.0"
+    macOS: "14.0"
   createIntermediateGroups: true
   minimumXcodeGenVersion: "2.38.0"
   fileTypes:
@@ -145,6 +146,29 @@ targets:
     configFiles:
       Debug: Config/TopShelf.xcconfig
       Release: Config/TopShelf.xcconfig
+    settings:
+      base:
+        DEVELOPMENT_TEAM: 9WTRWY5M2A
+        GENERATE_INFOPLIST_FILE: true
+
+  httpjpg-mac:
+    type: application
+    platform: macOS
+    sources:
+      - path: httpjpg-mac
+      - path: httpjpg/httpjpg.icon
+        buildPhase: resources
+    dependencies:
+      - package: httpjpg-kit
+        product: Tokens
+      - package: httpjpg-kit
+        product: StoryblokCore
+      - package: httpjpg-kit
+        product: MacFeature
+    postBuildScripts: *setBuildNumber
+    configFiles:
+      Debug: Config/Mac.xcconfig
+      Release: Config/Mac.xcconfig
     settings:
       base:
         DEVELOPMENT_TEAM: 9WTRWY5M2A

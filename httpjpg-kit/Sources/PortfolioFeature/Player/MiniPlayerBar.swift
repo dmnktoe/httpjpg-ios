@@ -6,11 +6,7 @@ import Tokens
 struct MiniPlayerBar: View {
     let player: AudioPlayerModel
 
-    let glass: Namespace.ID
-
-    private static let rowHeight: CGFloat = 32
-
-    static let height: CGFloat = rowHeight + Spacing.s2 * 2
+    private static let rowHeight: CGFloat = Spacing.s8
 
     @Environment(\.pageTheme) private var theme
     @State private var playPauseTaps = 0
@@ -36,7 +32,6 @@ struct MiniPlayerBar: View {
                         .font(Typography.mono(Typography.Size.md, weight: .bold))
                         .frame(width: Self.rowHeight, height: Self.rowHeight)
                         .contentShape(Rectangle())
-
                         .contentTransition(.opacity)
                         .animation(Motion.pressed, value: player.isPlaying)
                 }
@@ -60,7 +55,6 @@ struct MiniPlayerBar: View {
             .padding(.horizontal, Spacing.s3)
             .padding(.vertical, Spacing.s2)
             .liquidGlass(in: .capsule, tint: tint.fill)
-            .liquidGlassID("player", in: glass)
             .clipShape(Capsule())
             .overlay(Capsule().strokeBorder(tint.stroke ?? .clear, lineWidth: PillMetrics.hairline))
             .contentShape(Capsule())

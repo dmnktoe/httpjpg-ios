@@ -13,10 +13,9 @@ struct AskSearchToolbar: ViewModifier {
                     Button {
                         app.openAskSearch()
                     } label: {
-                        Image(systemName: "magnifyingglass")
+                        Label("Search", systemImage: "magnifyingglass")
                     }
                     .toolbarGlassButton(nil, fallback: .control(theme))
-                    .accessibilityLabel("Search")
                     .accessibilityHint("Opens search and ask")
                 }
             }

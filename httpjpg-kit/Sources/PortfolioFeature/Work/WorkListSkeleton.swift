@@ -3,13 +3,27 @@ import SwiftUI
 import Tokens
 
 struct WorkListSkeleton: View {
+    let columns: Int
+
+    let spacing: CGFloat
+
     @Environment(\.viewportWidth) private var viewportWidth
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s8) {
-            card
-            BrutalDivider(variant: .ascii)
-            card
+        Group {
+            if columns > 1 {
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(0..<columns, id: \.self) { _ in
+                        card
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: Spacing.s8) {
+                    card
+                    BrutalDivider(variant: .ascii)
+                    card
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Loading work")
@@ -26,6 +40,7 @@ struct WorkListSkeleton: View {
     }
 
     private var mediaHeight: CGFloat {
-        PageLayout.cardWidth(viewport: viewportWidth) / PageLayout.mediaAspectRatio
+        PageLayout.columnWidth(viewport: viewportWidth, columns: columns, spacing: spacing)
+            / PageLayout.mediaAspectRatio
     }
 }

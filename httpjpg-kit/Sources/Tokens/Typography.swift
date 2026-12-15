@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 
 public enum Typography {
     public enum Family {
@@ -68,12 +70,18 @@ public enum Typography {
     }
 
     public static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        #if canImport(UIKit)
         let scaled = UIFontMetrics(forTextStyle: .footnote).scaledValue(for: size)
+        #else
+        // The Mac has no Dynamic Type: the size is the size.
+        let scaled = size
+        #endif
         return .system(size: min(scaled, size * monoScaleCap), weight: weight, design: .monospaced)
     }
 
     static let monoScaleCap: CGFloat = 1.6
 
+    #if canImport(UIKit)
     public static func uiSans(_ size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
         let name = weight.rawValue >= UIFont.Weight.semibold.rawValue ? Family.sansBold : Family.sans
         let font = UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: weight)
@@ -97,6 +105,7 @@ public enum Typography {
         )
         return .monospacedSystemFont(ofSize: scaled, weight: weight)
     }
+    #endif
 
     public static func clamp(
         min minimum: CGFloat,

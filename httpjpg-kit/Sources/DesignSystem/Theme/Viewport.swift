@@ -23,23 +23,11 @@ public extension EnvironmentValues {
     }
 }
 
-private struct ViewportSafeAreaBottomKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
-}
-
-public extension EnvironmentValues {
-    var viewportSafeAreaBottom: CGFloat {
-        get { self[ViewportSafeAreaBottomKey.self] }
-        set { self[ViewportSafeAreaBottomKey.self] = newValue }
-    }
-}
-
 public struct ViewportReader<Content: View>: View {
     private let content: Content
 
     @State private var width = ViewportWidthKey.defaultValue
     @State private var height = ViewportHeightKey.defaultValue
-    @State private var safeAreaBottom = ViewportSafeAreaBottomKey.defaultValue
 
     public init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -49,10 +37,8 @@ public struct ViewportReader<Content: View>: View {
         content
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
-            .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.bottom }) { safeAreaBottom = $0 }
             .environment(\.viewportWidth, width)
             .environment(\.viewportHeight, height)
-            .environment(\.viewportSafeAreaBottom, safeAreaBottom)
     }
 }
 
@@ -61,6 +47,11 @@ public enum PageLayout {
 
     public static func cardWidth(viewport: CGFloat) -> CGFloat {
         max(viewport - gutter * 2, 0)
+    }
+
+    public static func columnWidth(viewport: CGFloat, columns: Int, spacing: CGFloat) -> CGFloat {
+        let count = max(columns, 1)
+        return max((cardWidth(viewport: viewport) - spacing * CGFloat(count - 1)) / CGFloat(count), 0)
     }
 
     public static let mediaAspectRatio: CGFloat = 16.0 / 9.0

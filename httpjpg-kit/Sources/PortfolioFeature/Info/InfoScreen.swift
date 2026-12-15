@@ -6,7 +6,6 @@ import Tokens
 
 struct InfoScreen: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
 
     private static let title = "˚₊‧ readme ‧₊˚"
 
@@ -54,7 +53,7 @@ struct InfoScreen: View {
                     .padding(.top, Spacing.s4)
                     .padding(.bottom, Spacing.s10)
             }
-            .padding(.bottom, bottomBarClearance)
+            .padding(.bottom, Spacing.s4)
             .scrollToTopAnchor()
         }
         .softScrollEdges()

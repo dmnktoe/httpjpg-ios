@@ -47,11 +47,11 @@ struct ComposerScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("cancel") { dismiss() }
+                    Button("cancel", systemImage: "xmark") { dismiss() }
                         .disabled(model.isUploading)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("share", action: share)
+                    Button("share", systemImage: "checkmark", action: share)
                         .disabled(!model.canPublish)
                 }
             }

@@ -6,6 +6,8 @@ public struct PostBlok: Decodable, Identifiable {
         case square = "1/1"
         case portrait = "4/5"
         case original
+
+        public static let portraitAspectRatio: CGFloat = 4.0 / 5.0
     }
 
     public let id: String
@@ -67,7 +69,7 @@ public struct PostBlok: Decodable, Identifiable {
         case .square:
             return 1
         case .portrait:
-            return 4.0 / 5.0
+            return Format.portraitAspectRatio
         case .original:
             let first = images.first?.filename ?? images.first?.videoURL?.absoluteString
             return ImageService.aspectRatio(of: first) ?? 1

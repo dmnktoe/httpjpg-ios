@@ -21,10 +21,4 @@ public enum PillMetrics {
     public static let pressedScale: CGFloat = 0.96
 
     public static let labelScaleFloor: CGFloat = 0.7
-
-    public static let tabInset: CGFloat = Spacing.s1
-
-    public static let scrubStretch: CGFloat = 1.04
-
-    public static let tapSlop: CGFloat = Spacing.s2
 }

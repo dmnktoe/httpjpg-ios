@@ -11,7 +11,6 @@ struct PageScreen: View {
     var isDarkHint: Bool = false
 
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
 
     @AppStorage("cvLocale") private var storedLocale = AppLocale.en.rawValue
     @State private var model: PageModel?
@@ -99,7 +98,7 @@ struct PageScreen: View {
                     BlokListView(page.body, appliesPageGutter: true)
                 }
                 .padding(.top, Spacing.s6)
-                .padding(.bottom, bottomBarClearance)
+                .padding(.bottom, Spacing.s4)
             }
             .navigationScrollEdges()
         }

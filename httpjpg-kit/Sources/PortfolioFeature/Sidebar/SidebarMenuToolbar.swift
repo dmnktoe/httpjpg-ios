@@ -12,10 +12,9 @@ struct SidebarMenuToolbar: ViewModifier {
                 Button {
                     app.toggleSidebar()
                 } label: {
-                    Image(systemName: "line.3.horizontal")
+                    Label("Open menu", systemImage: "line.3.horizontal")
                 }
                 .toolbarGlassButton(nil, fallback: .control(theme))
-                .accessibilityLabel("Open menu")
             }
         }
     }

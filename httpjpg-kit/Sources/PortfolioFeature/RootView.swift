@@ -3,6 +3,7 @@ import DesignSystem
 import StoryblokCore
 import SwiftUI
 import Tokens
+import UIKit
 import WidgetFeature
 
 public struct RootView: View {
@@ -13,7 +14,13 @@ public struct RootView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.openURL) private var openURL
 
-    @Namespace private var chrome
+    @Namespace private var playerZoom
+
+    // Follows whether a track is loaded, but inside an animation: the player sets the track plainly, and
+    // the accessory then snapped into the tab bar.
+    @State private var showsNowPlaying = false
+
+    @State private var isIndexDocked = false
 
     public init(configuration: StoryblokConfiguration) {
         model = AppModel(configuration: configuration)
@@ -26,22 +33,28 @@ public struct RootView: View {
         @Bindable var model = model
         @Bindable var player = player
         return ViewportReader {
-            SidebarContainer(
-                isOpen: $model.isSidebarOpen,
-                dragEnabled: model.isAtNavigationRoot
-            ) {
-                SidebarView()
-            } content: {
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .floatingBottomBar {
-                        bottomBar(player)
-                    }
-                    .background(theme.background)
+            if isIndexDocked {
+                dockedIndex
+            } else {
+                SidebarContainer(
+                    isOpen: $model.isSidebarOpen,
+                    dragEnabled: model.isAtNavigationRoot
+                ) {
+                    SidebarView()
+                } content: {
+                    tabs
+                }
             }
         }
+        .onGeometryChange(for: Bool.self, of: { Self.docksIndex(width: $0.size.width) }) { docked in
+            isIndexDocked = docked
+            model.isIndexDocked = docked
+            if docked { model.isSidebarOpen = false }
+        }
+        .background { keyboardShortcuts }
         .sheet(isPresented: $player.isExpanded) {
             PlayerScreen(player: player)
+                .zoomsFromNowPlaying(in: playerZoom)
         }
         .sheet(isPresented: $model.isStatusPresented) {
             StatusSheet()
@@ -55,7 +68,6 @@ public struct RootView: View {
         }
         .pageTheme(theme)
         .pageSurface(theme)
-        .environment(\.bottomBarClearance, bottomBarClearance)
         .environment(model)
         .environment(\.storyblokConfiguration, model.configuration)
         .environment(\.contentClient, model.client)
@@ -63,6 +75,10 @@ public struct RootView: View {
         .environment(\.playAudioTrack) {
             Telemetry.signal("player.played")
             player.play($0)
+        }
+        .environment(\.audioPlayback, AudioPlayback(trackID: player.track?.id, isPlaying: player.isPlaying))
+        .environment(\.toggleAudioPlayback) {
+            player.togglePlayPause()
         }
         .onOpenURL { url in
             guard !WidgetDeepLink.isExternal(url) else {
@@ -96,45 +112,169 @@ public struct RootView: View {
         model.perform(action)
     }
 
-    private func bottomBar(_ player: AudioPlayerModel) -> some View {
-        LiquidGlassContainer(spacing: Spacing.s2) {
-            VStack(spacing: Spacing.s2) {
-                MiniPlayerBar(player: player, glass: chrome)
-                TabPillBar(
-                    selection: model.selectedTab,
-                    accentToken: model.chromeAccentToken,
-                    glass: chrome,
-                    onSelect: { model.select(tab: $0) }
-                )
+    private var tabs: some View {
+        TabView(selection: tabSelection) {
+            ForEach(AppModel.Tab.allCases) { tab in
+                screen(for: tab)
+                    .background(theme.background)
+                    .tint(nil as Color?)
+                    .floatingMiniPlayer(player)
+                    .tabItem {
+                        Label {
+                            Text(tab.word)
+                                .accessibilityLabel(tab.accessibilityLabel)
+                        } icon: {
+                            Image(uiImage: Self.icon(tab, isSelected: tab == model.selectedTab))
+                        }
+                    }
+                    .tag(tab)
             }
         }
-        .animation(Motion.navigate, value: player.track)
+        .tint(accent)
+        .minimizesTabBarOnScroll()
+        .nowPlayingAccessory(player, isEnabled: showsNowPlaying, zoom: playerZoom)
+        .onChange(of: player.track != nil, initial: true) { _, hasTrack in
+            withAnimation(Motion.navigate) { showsNowPlaying = hasTrack }
+        }
     }
 
-    private var content: some View {
-        TabSwitcher(
-            tabs: AppModel.Tab.allCases,
-            selection: model.selectedTab,
-            mounted: model.visitedTabs
-        ) { tab in
-            switch tab {
-            case .work:
-                WorkIndexScreen()
-            case .feed:
-                FeedScreen()
-            case .info:
-                InfoScreen()
+    // A wide iPad keeps the index standing beside the page, like the web's work nav from `lg` up. The
+    // page gets its own viewport, so its grids count their columns from what is left. Phones, the iPhone
+    // Duo among them, keep the menu that slides in: on the Duo a page that does not fill the screen
+    // loses the bars the system stands on its side.
+    private var dockedIndex: some View {
+        HStack(spacing: 0) {
+            if !model.isDockedIndexHidden {
+                SidebarView()
+                    .frame(width: Self.dockedIndexWidth)
+                    .background(theme.drawerBackground.ignoresSafeArea())
+                    .transition(.move(edge: .leading))
+                Rectangle()
+                    .fill(theme.border)
+                    .frame(width: 1)
+                    .ignoresSafeArea()
+            }
+            ViewportReader {
+                tabs
             }
         }
+        .animation(Motion.drawer, value: model.isDockedIndexHidden)
+    }
+
+    private static let dockedIndexWidth: CGFloat = 320
+
+    private static let dockedIndexMinimumWidth: CGFloat = 1000
+
+    private static func docksIndex(width: CGFloat) -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && width >= dockedIndexMinimumWidth
+    }
+
+    private var keyboardShortcuts: some View {
+        Group {
+            ForEach(Array(AppModel.Tab.allCases.enumerated()), id: \.element) { index, tab in
+                Button(tab.accessibilityLabel) { model.select(tab: tab) }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+            }
+            Button("Search") { model.openAskSearch() }
+                .keyboardShortcut("k", modifiers: .command)
+            Button(model.isIndexVisible ? "Hide Index" : "Show Index") { model.toggleSidebar() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
+
+    // A tap on the selected tab writes the same value again: that is the re-tap that pops to the root
+    // or scrolls to the top.
+    private var tabSelection: Binding<AppModel.Tab> {
+        Binding(
+            get: { model.selectedTab },
+            set: { model.select(tab: $0) }
+        )
+    }
+
+    @ViewBuilder
+    private func screen(for tab: AppModel.Tab) -> some View {
+        switch tab {
+        case .work:
+            WorkIndexScreen()
+        case .feed:
+            FeedScreen()
+        case .info:
+            InfoScreen()
+        }
+    }
+
+    // The selected tab closes its glyph in brackets, like the web's ASCII chrome: ◉ becomes [◉].
+    // Spaces hold the same mono width, so the icon does not jump.
+    private static let icons: [AppModel.Tab: (idle: UIImage, selected: UIImage)] = Dictionary(
+        uniqueKeysWithValues: AppModel.Tab.allCases.map { tab in
+            (
+                tab,
+                (
+                    idle: AsciiIcon.image(" \(tab.glyph) ", pointSize: Typography.Size.xl),
+                    selected: AsciiIcon.image("[\(tab.glyph)]", pointSize: Typography.Size.xl)
+                )
+            )
+        }
+    )
+
+    private static func icon(_ tab: AppModel.Tab, isSelected: Bool) -> UIImage {
+        guard let icon = icons[tab] else { return UIImage() }
+        return isSelected ? icon.selected : icon.idle
+    }
+
+    private var accent: Color {
+        Palette.named(model.chromeAccentToken) ?? Palette.primary.s500
     }
 
     private var theme: PageTheme {
         systemScheme == .dark ? .dark : .light
     }
+}
 
-    private var bottomBarClearance: CGFloat {
-        player.track == nil
-            ? BottomBarClearance.tabBar
-            : BottomBarClearance.tabBar + BottomBarClearance.miniPlayer
+private extension View {
+    @ViewBuilder
+    func minimizesTabBarOnScroll() -> some View {
+        if #available(iOS 26.0, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func nowPlayingAccessory(_ player: AudioPlayerModel, isEnabled: Bool, zoom: Namespace.ID) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: isEnabled) {
+                NowPlayingAccessory(player: player, zoom: zoom)
+            }
+        } else {
+            self
+        }
+    }
+
+    // Before iOS 26.1 there is no accessory to hold the player: it floats above the tab bar on every screen.
+    @ViewBuilder
+    func floatingMiniPlayer(_ player: AudioPlayerModel) -> some View {
+        if #available(iOS 26.1, *) {
+            self
+        } else {
+            floatingBottomBar {
+                MiniPlayerBar(player: player)
+                    .padding(.bottom, Spacing.s2)
+                    .animation(Motion.navigate, value: player.track)
+            }
+        }
+    }
+
+    @ViewBuilder
+    func zoomsFromNowPlaying(in namespace: Namespace.ID) -> some View {
+        if #available(iOS 26.1, *) {
+            navigationTransition(.zoom(sourceID: NowPlayingAccessory.zoomID, in: namespace))
+        } else {
+            self
+        }
     }
 }

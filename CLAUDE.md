@@ -1,17 +1,18 @@
 # Coding Agent Guidelines
 
-> Guide for AI coding agents working in `httpjpg-ios`. Mirror existing conventions; don't invent new patterns without a strong reason.
+> Guide for AI coding agents working in `httpjpg-xcode`. Mirror existing conventions; don't invent new patterns without a strong reason.
 
 ## What this is
 
-The native SwiftUI reader for the httpjpg.com portfolio. Content comes from the
+The native SwiftUI readers for the httpjpg.com portfolio: iPhone, iPad, Mac, Watch and TV. Content comes from the
 same Storyblok space the website reads. The website lives in a separate repo,
 [`dmnktoe/httpjpg`](https://github.com/dmnktoe/httpjpg) — a pnpm/Turbo monorepo.
 
 ## Stack
 
-- **Swift 6.2 toolchain** (Xcode 26), `swiftLanguageMode(.v5)`, iOS 17 / watchOS 10 /
-  tvOS 17 deployment
+- **Xcode 27** (iOS 27.1 SDK or later: iPhone Duo only goes full screen and puts bars on the
+  side for apps built with it), Swift tools 6.2, `swiftLanguageMode(.v5)`, iOS 17 / watchOS 10 /
+  tvOS 17 / macOS 14 deployment
 - **SwiftPM local package** `httpjpg-kit` — every line of real code
 - **XcodeGen** — `project.yml` is the source of truth for target structure; the
   `.xcodeproj` is checked in, regenerate with `xcodegen generate`
@@ -33,6 +34,7 @@ same Storyblok space the website reads. The website lives in a separate repo,
 | `WatchFeature` | the watchOS app's screens |
 | `TopShelfFeature` | the Apple TV Top Shelf carousel; linked by TV app *and* extension |
 | `TVFeature` | the tvOS app's screens |
+| `MacFeature` | the Mac reader's window and menu bar |
 
 Dependency direction is one-way: `Tokens` is the leaf, `DesignSystem` and
 `StoryblokCore` may depend on it, `StoryblokContent` on both, the feature layer
@@ -45,12 +47,13 @@ No umbrella re-exports: a file imports the modules it actually names, so
 both, and a file that only wants the palette imports `Tokens` alone. Reading
 the import block should tell you which layers a file touches.
 
-**Platforms.** The package builds for iOS, watchOS and tvOS, but only `Tokens`
+**Platforms.** The package builds for iOS, macOS, watchOS and tvOS, but only `Tokens`
 and `StoryblokCore` are shared: the watch adds `WatchFeature`, the TV adds
-`TVFeature` and `TopShelfFeature`, and neither links `DesignSystem`, which is
+`TVFeature` and `TopShelfFeature`, the Mac `MacFeature`, and none links `DesignSystem`, which is
 why `MarqueeLabel` and `SVGView` are `.when(platforms: [.iOS])`. Anything landing in the two shared
-targets has to compile on all three. `WatchFeature` and `TVFeature` are written
-in portable SwiftUI so the package tests type-check them on the iOS simulator
+targets has to compile on all four — the Mac has no UIKit, so `Tokens` reaches for
+`UIFont` / `UIFontMetrics` only behind `#if canImport(UIKit)`. `WatchFeature`, `TVFeature`
+and `MacFeature` are written in portable SwiftUI so the package tests type-check them on the iOS simulator
 too; the few tvOS-only calls (`.card`, `focusSection()`, the remote's move and
 play/pause commands, `TVServices`) sit behind `#if os(tvOS)` /
 `#if canImport(TVServices)`.
@@ -86,12 +89,26 @@ Steps 1–4 happen in the **web repo**; only step 5 is here:
 Then run `npm run check:bloks` (needs a checkout of the web repo — see the
 script header). CI runs it against the real schemas on every push.
 
+## Tabs and player
+
+- **Native tab bar.** `RootView` is a system `TabView` inside `SidebarContainer`. Each `AppModel.Tab` has its brand word as title, its plain name for VoiceOver, and an ASCII glyph as icon (ꗃ · ◉ · ツ, drawn by `AsciiIcon` as a template image), which the selected tab closes in brackets: `[◉]`. The bar wears the open project's accent (`chromeAccentToken`) while the screens keep the default tint. From iOS 26 it minimises on scroll. A tap on the selected tab pops to the root or scrolls to the top (`AppModel.select(tab:)`). On an iPhone Duo the system stands the bar on the side by itself.
+- **Menu.** `SidebarContainer` pushes the page aside to show the index (`SidebarView`), but what moves is a still of the window (`WindowSnapshotSource` → `WindowSnapshotView`); the live page is only hidden under it, never moved, clipped or switched off. The iPhone Duo stands the bars on the screen's side only for a page that fills it: a page moved, even only where it was drawn, came back with its bars on top like an ordinary iPhone. Back in place, the still fades into the live page, which may meanwhile show what a tap in the menu opened. A catcher in the pushed page's place takes its taps and drags. Rows carry their number (`01`), the open project a `▸` in the link colour.
+- **iPad.** From 1000pt wide on an iPad (`RootView.docksIndex`) the index stands beside the page as a column instead of sliding in, like the web's work nav from `lg` up; the page gets its own `ViewportReader`, so grids count columns from what is left. The menu button folds the column away (`AppModel.isDockedIndexHidden`), and navigating leaves it where it is. Phones, the Duo among them, keep the sliding menu. A hardware keyboard has ⌘1–3 for the tabs, ⌘K for search (as on the web) and ⌃⌘S for the index.
+- **Now playing.** From iOS 26.1 the player is the tab bar's bottom accessory (`NowPlayingAccessory`). The cover turns like a record at 33⅓ rpm, driven by the playhead, and the site's lime (`Palette.accent`) fills the bar behind it with the progress, a hard edge at the playhead. Beside it the web widget's sparkles play (`PlayingSparkles`: ⋆ ˚ ✮ on the same keyframes, only while something plays). A tap zooms into `PlayerScreen`. Beside the minimised bar only the record, the title and play / pause stay. Before 26.1, `MiniPlayerBar` floats above the tab bar on every screen.
+- **The cover's colour.** `ArtworkColor.vibrant(in:)` picks the cover's most vibrant colour, as the web widget glows in it (an average turns most covers grey); `AudioPlayerModel.artworkColor` holds it. The full player's tape and its play button wear it; a grey cover leaves them in the page's foreground. The tab accent never reaches the player.
+- **Full player.** `PlayerScreen` sits on the cover blown up and blurred. `PlayerRecord` is the cover as a sleeve with a record behind it that slides out while playing and turns with the playhead. `PlayerScrubber` is the web's tape (`▰▰▰▱▱▱`) as a scrubber: a drag shows where it lands and seeks on release; VoiceOver adjusts it in 15-second steps.
+- **The playhead runs on the display's clock** (`PlayheadTimeline`: a `TimelineView` carrying on every frame from the last playhead the player published), never through an animation. The records (`RecordTurn`) and the accessory's lime fill follow it. An animation keyed on the playhead also carried the accessory's own morph and shook the record out of it.
+- **One record** (`Vinyl`): black in either theme, the cover as its round label, a sheen that stays put while it turns, so the turn reads. The accessory's 28pt copy has a half-size label and one groove; a track without a cover is a white label.
+- **Music bloks know the player.** `\.audioPlayback` (`StoryblokCore`) tells a blok which track the app holds; the blok offering it shows pause, and a tap goes to `\.toggleAudioPlayback` instead of starting the track over. `RootView` sets both.
+- Screens pad their last item by `Spacing.s4` only: the tab bar and the accessory inset the safe area themselves.
+
 ## Feed
 
 The feed is the `post` stories in Storyblok's `feed/` folder — photo dumps and tracks, published from this app's composer. The web repo owns the schema and the publishing routes; see its `AGENTS.md` ("Feed").
 
 - **Reading.** `ContentClient.feedPosts(page:)` → `[FeedPost]` (`PostBlok` with `PostImageBlok`s and at most one `MusicPlayerBlok`). `FeedScreen` shows them as a list or a three-column grid (`feed.layout` in the defaults); a grid cell pushes `FeedPostScreen` through `AppModel.feedPath`, with the zoom transition from iOS 18. `post` / `post_image` are not `PortfolioBlok` cases: they never sit in a page body, so `check:bloks` lists them as consciously unrendered. A post is signed with the config story's author (`author_name`, `author_avatar` → `SiteConfig.authorAvatarURL`), and `FeedPostActions` draws like and comment as on the web: decoration, nothing is stored or sent. Above the posts `FeedProfileHeader` mirrors the web's profile without its iPhone bar (the app has a real one) and without a wordmark: the author's avatar in a hairline ring of the page's foreground, the post count on a glass panel (`12+` while more pages wait — the CDN's total is not read) and a ticker of first caption lines.
 - **One pool for TV and widgets.** `ContentClient.feedPool()` is the only source: the pictures, clips and tracks of the latest posts. The hand-built `feed-xml_html` page is unpublished: its contents were copied into posts. The TV's feed tab lists the pool's tracks, clips and photos; the feed widget and its ▶ open the feed tab (`WidgetDeepLink.feed`).
+- **Fold.** While an iPhone Duo is partially open, `FeedScreen` hands the loaded feed to `FeedFoldView`; `FoldReader` (`DesignSystem`) reads the fold as a `division` region, iOS 27.1 on. Folded like a laptop, the standing half is the stage (`FeedPostFrame`, or the track's cover) and the flat half the deck: caption, track, ‹ post ›, and a sideways swipe changes posts. Folded like a book, a two-column grid fills one page and the chosen post the other. Flat, the feed stays the list or grid.
 - **Video.** A `post_image` may hold a video (`PostImageBlok.videoURL`; `filename` stays nil for it). It loops muted in the frame (filled or fitted like a picture, only while its slide is shown), never opens the zoom viewer, and joins the pool as a clip.
 - **Fit, not crop coordinates.** A post has one frame shape (`PostBlok.Format`) and each image a `fit`: `cover` fills, `contain` letterboxes in the page colour. A crop is applied here, on the device, before upload — readers never crop.
 - **Publishing.** `FeedPublishAPI` talks to the site only: `signUpload` → `upload` (straight to the signed storage URL: a form POST to Storyblok's storage, or for a video a PUT into the site's R2 bucket when the site answers `method: "PUT"` — Storyblok stores videos only with a credit card on the space; the post then names the video by its `url` instead of an `assetId`) → `publish`; `update(slug:)` (`FeedEditRequest`: the caption alone — the site keeps whatever an edit leaves out, so a lossy decode can never drop a file) and `delete(slug:)` go to `/api/feed/posts/<slug>`, from the post's own screen when signed in; `FeedModel` then changes or drops the post in place instead of reloading page one. The publish token is the one secret; `FeedSession` checks it against `/api/feed/session` and keeps it in the keychain (`FeedTokenStore`). Nothing secret ships in the binary.
@@ -121,7 +138,20 @@ test when you add a tolerance.
 
 The watch and TV apps are not built by the package tests. The iOS app embeds
 the watch app, so `xcodebuild build -scheme httpjpg` compiles it for watchOS;
-the TV app stands alone and CI builds it with `-scheme httpjpg-tv`.
+the TV app stands alone and CI builds it with `-scheme httpjpg-tv`, the Mac
+app with `-scheme httpjpg-mac`.
+
+## Mac
+
+`MacRootView` is a three-column `NavigationSplitView`: the lists in the
+sidebar (Projects · Websites · Feed, with the tab bar's glyphs), the chosen
+list in the middle (works by year and numbered like the iPhone's index,
+searchable; the feed pages in as its end comes into view), the work or post on
+the right as a reading page. Clips play on the website: the reader links out.
+The menu bar (`MacCommands`) reaches the frontmost window's `MacAppModel`
+through a focused scene value, so each window keeps its own selection: ⌘1–3
+for the lists, ⌘[ / ⌘] to step, ⇧⌘S to shuffle, ⇧⌘O for the page on the web,
+⌘R to reload. The app is sandboxed with outgoing network only.
 
 ## When in Doubt
 

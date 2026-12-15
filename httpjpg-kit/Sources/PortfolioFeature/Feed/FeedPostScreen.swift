@@ -7,7 +7,6 @@ struct FeedPostScreen: View {
     let route: FeedRoute
 
     @Environment(AppModel.self) private var app
-    @Environment(\.bottomBarClearance) private var bottomBarClearance
     @Environment(\.dismiss) private var dismiss
     @Environment(\.pageTheme) private var theme
 
@@ -25,7 +24,7 @@ struct FeedPostScreen: View {
             if let post {
                 FeedPostView(post: post)
                     .padding(.top, Spacing.s4)
-                    .padding(.bottom, bottomBarClearance)
+                    .padding(.bottom, Spacing.s4)
             }
         }
         .hiddenScrollEdges(.top)
@@ -44,9 +43,8 @@ struct FeedPostScreen: View {
                                 isConfirmingDelete = true
                             }
                         } label: {
-                            Image(systemName: "ellipsis")
+                            Label("Post options", systemImage: "ellipsis")
                         }
-                        .accessibilityLabel("Post options")
                     }
                 }
             }

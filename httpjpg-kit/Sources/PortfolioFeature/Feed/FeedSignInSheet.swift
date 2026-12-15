@@ -52,7 +52,7 @@ struct FeedSignInSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("cancel") { dismiss() }
+                    Button("cancel", systemImage: "xmark") { dismiss() }
                 }
             }
         }

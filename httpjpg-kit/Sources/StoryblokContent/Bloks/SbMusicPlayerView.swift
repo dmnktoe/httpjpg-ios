@@ -7,6 +7,8 @@ public struct SbMusicPlayerView: View {
     private let blok: MusicPlayerBlok
 
     @Environment(\.playAudioTrack) private var playAudioTrack
+    @Environment(\.audioPlayback) private var playback
+    @Environment(\.toggleAudioPlayback) private var togglePlayback
     @Environment(\.openURL) private var openURL
     @Environment(\.pageTheme) private var theme
 
@@ -41,7 +43,9 @@ public struct SbMusicPlayerView: View {
     }
 
     private func trackRow(_ track: AudioTrack) -> some View {
-        HStack(spacing: Spacing.s3) {
+        let isCurrent = playback.holds(track)
+        let isPlaying = isCurrent && playback.isPlaying
+        return HStack(spacing: Spacing.s3) {
             if blok.showsArtwork, let artworkURL = track.artworkURL {
                 RemoteImage(url: artworkURL, aspectRatio: 1)
                     .frame(width: 48, height: 48)
@@ -49,9 +53,12 @@ public struct SbMusicPlayerView: View {
             }
             if blok.showsInfo {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(track.title)
-                        .font(Typography.sansBold(Typography.Size.sm))
-                        .lineLimit(1)
+                    HStack(spacing: Spacing.s1) {
+                        Text(track.title)
+                            .font(Typography.sansBold(Typography.Size.sm))
+                            .lineLimit(1)
+                        PlayingSparkles(isPlaying: isPlaying, size: Typography.Size.xs)
+                    }
                     if let artist = track.artist {
                         MonoText(artist, size: Typography.Size.xs, opacity: Opacities.muted)
                     }
@@ -59,17 +66,19 @@ public struct SbMusicPlayerView: View {
             }
             Spacer(minLength: Spacing.s2)
             Button {
-                playAudioTrack(track)
+                if isCurrent {
+                    togglePlayback()
+                } else {
+                    playAudioTrack(track)
+                }
             } label: {
-                Text("▸ PLAY")
-                    .font(Typography.mono(Typography.Size.sm, weight: .bold))
-                    .padding(.horizontal, Spacing.s3)
-                    .padding(.vertical, Spacing.s2)
-                    .overlay(Rectangle().stroke(theme.foreground, lineWidth: 1))
-                    .contentShape(Rectangle())
+                Text(isPlaying ? "▮▮" : "▸")
+                    .font(Typography.mono(Typography.Size.lg, weight: .bold))
+                    .contentTransition(.opacity)
+                    .animation(Motion.pressed, value: isPlaying)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Play \(track.title)")
+            .buttonStyle(.glassOrb(isPlaying ? .selected(theme) : .control(theme)))
+            .accessibilityLabel(isPlaying ? "Pause \(track.title)" : "Play \(track.title)")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

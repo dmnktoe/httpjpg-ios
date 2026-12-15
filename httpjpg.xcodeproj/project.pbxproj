@@ -36,6 +36,11 @@
 		AA00000000000000000000AE /* TVFeature in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B2 /* TVFeature */; };
 		AA00000000000000000000AF /* TopShelfFeature in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B3 /* TopShelfFeature */; };
 		AA00000000000000000000B4 /* httpjpg-tv-topshelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* httpjpg-tv-topshelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA00000000000000000000D4 /* HttpjpgMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D1 /* HttpjpgMacApp.swift */; };
+		AA00000000000000000000D5 /* httpjpg.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000029 /* httpjpg.icon */; };
+		AA00000000000000000000D6 /* Tokens in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000D9 /* Tokens */; };
+		AA00000000000000000000D7 /* StoryblokCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000DA /* StoryblokCore */; };
+		AA00000000000000000000D8 /* MacFeature in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000DB /* MacFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +70,10 @@
 		AA00000000000000000000A5 /* httpjpg-tv-topshelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "httpjpg-tv-topshelf.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000000000000000000A6 /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA00000000000000000000D0 /* httpjpg-mac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "httpjpg-mac.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA00000000000000000000D1 /* HttpjpgMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HttpjpgMacApp.swift; sourceTree = "<group>"; };
+		AA00000000000000000000D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA00000000000000000000D3 /* Mac.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mac.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -118,6 +127,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA00000000000000000000DF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA00000000000000000000D6 /* Tokens in Frameworks */,
+				AA00000000000000000000D7 /* StoryblokCore in Frameworks */,
+				AA00000000000000000000D8 /* MacFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -130,6 +149,7 @@
 				AA0000000000000000000065 /* httpjpg-watch */,
 				AA00000000000000000000A8 /* httpjpg-tv */,
 				AA00000000000000000000A9 /* httpjpg-tv-topshelf */,
+				AA00000000000000000000DC /* httpjpg-mac */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -142,6 +162,7 @@
 				AA0000000000000000000061 /* httpjpg-watch.app */,
 				AA00000000000000000000A0 /* httpjpg-tv.app */,
 				AA00000000000000000000A5 /* httpjpg-tv-topshelf.appex */,
+				AA00000000000000000000D0 /* httpjpg-mac.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -166,6 +187,7 @@
 				AA0000000000000000000068 /* Watch.xcconfig */,
 				AA00000000000000000000A3 /* TV.xcconfig */,
 				AA00000000000000000000A4 /* TopShelf.xcconfig */,
+				AA00000000000000000000D3 /* Mac.xcconfig */,
 				AA0000000000000000000024 /* Secrets.example.xcconfig */,
 			);
 			path = Config;
@@ -207,6 +229,15 @@
 				AA00000000000000000000A7 /* Info.plist */,
 			);
 			path = "httpjpg-tv-topshelf";
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000DC /* httpjpg-mac */ = {
+			isa = PBXGroup;
+			children = (
+				AA00000000000000000000D1 /* HttpjpgMacApp.swift */,
+				AA00000000000000000000D2 /* Info.plist */,
+			);
+			path = "httpjpg-mac";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -333,6 +364,29 @@
 			productReference = AA00000000000000000000A5 /* httpjpg-tv-topshelf.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AA00000000000000000000DD /* httpjpg-mac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000E4 /* Build configuration list for PBXNativeTarget "httpjpg-mac" */;
+			buildPhases = (
+				AA00000000000000000000DE /* Sources */,
+				AA00000000000000000000DF /* Frameworks */,
+				AA00000000000000000000E0 /* Resources */,
+				AA00000000000000000000E1 /* Set build number */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "httpjpg-mac";
+			packageProductDependencies = (
+				AA00000000000000000000D9 /* Tokens */,
+				AA00000000000000000000DA /* StoryblokCore */,
+				AA00000000000000000000DB /* MacFeature */,
+			);
+			productName = "httpjpg-mac";
+			productReference = AA00000000000000000000D0 /* httpjpg-mac.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -358,6 +412,9 @@
 					AA00000000000000000000BB = {
 						CreatedOnToolsVersion = 26.0;
 					};
+					AA00000000000000000000DD = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = AA0000000000000000000050 /* Build configuration list for PBXProject "httpjpg" */;
@@ -381,6 +438,7 @@
 				AA0000000000000000000060 /* httpjpg-watch */,
 				AA00000000000000000000B5 /* httpjpg-tv */,
 				AA00000000000000000000BB /* httpjpg-tv-topshelf */,
+				AA00000000000000000000DD /* httpjpg-mac */,
 			);
 		};
 /* End PBXProject section */
@@ -459,6 +517,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000000E0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA00000000000000000000D5 /* httpjpg.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -565,6 +631,26 @@
 			shellPath = /bin/sh;
 			shellScript = "\"$SRCROOT/scripts/set-build-number.sh\"\n";
 		};
+		AA00000000000000000000E1 /* Set build number */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Set build number";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/set-build-number.sh\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -606,6 +692,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA00000000000000000000AB /* ContentProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000000DE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA00000000000000000000D4 /* HttpjpgMacApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -866,6 +960,42 @@
 			};
 			name = Release;
 		};
+		AA00000000000000000000E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA00000000000000000000D3 /* Mac.xcconfig */;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 9WTRWY5M2A;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000E3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA00000000000000000000D3 /* Mac.xcconfig */;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 9WTRWY5M2A;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -919,6 +1049,15 @@
 			buildConfigurations = (
 				AA00000000000000000000C5 /* Debug */,
 				AA00000000000000000000C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000E4 /* Build configuration list for PBXNativeTarget "httpjpg-mac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000E2 /* Debug */,
+				AA00000000000000000000E3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -992,6 +1131,18 @@
 		AA00000000000000000000B3 /* TopShelfFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TopShelfFeature;
+		};
+		AA00000000000000000000D9 /* Tokens */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Tokens;
+		};
+		AA00000000000000000000DA /* StoryblokCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StoryblokCore;
+		};
+		AA00000000000000000000DB /* MacFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MacFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

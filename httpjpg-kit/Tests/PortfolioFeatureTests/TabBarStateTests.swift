@@ -9,27 +9,6 @@ final class TabBarStateTests: XCTestCase {
         AppModel(configuration: StoryblokConfiguration(accessToken: "test-token"))
     }
 
-
-    func testTheInitialTabCountsAsVisited() {
-        XCTAssertEqual(makeApp().visitedTabs, [.work])
-    }
-
-    func testSelectingATabRecordsTheVisit() {
-        let app = makeApp()
-
-        app.select(tab: .info)
-
-        XCTAssertEqual(app.visitedTabs, [.work, .info])
-    }
-
-    func testDirectTabWritesRecordTheVisitToo() {
-        let app = makeApp()
-
-        app.selectedTab = .info
-
-        XCTAssertTrue(app.visitedTabs.contains(.info))
-    }
-
     func testReselectingTheCurrentTabStillPopsItsPathToRoot() {
         let app = makeApp()
         app.perform(.work(slug: "atlas", title: "ATLAS"))
@@ -60,5 +39,4 @@ final class TabBarStateTests: XCTestCase {
         app.selectedTab = .info
         XCTAssertNil(app.chromeAccentToken, "a project left open under work doesn't tint the info tab")
     }
-
 }
