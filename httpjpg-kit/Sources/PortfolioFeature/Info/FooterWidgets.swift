@@ -39,7 +39,7 @@ struct FooterWidgets: View {
         let hidden = total - Self.collapsedLineCount
         if let onShowMore, hidden > 0 {
             Button(action: onShowMore) {
-                Text(isCounted ? "[ + \(hidden) more ]" : "[ + more ]")
+                moreLabel(hidden: hidden, isCounted: isCounted)
                     .font(Typography.mono(Typography.Size.xs))
                     .opacity(Opacities.subtle)
                     .frame(maxWidth: .infinity)
@@ -48,6 +48,19 @@ struct FooterWidgets: View {
             .buttonStyle(.plain)
             .padding(.horizontal, PageLayout.gutter)
             .accessibilityLabel(isCounted ? "Show all \(total) status lines" : "Show all status lines")
+        }
+    }
+
+    @ViewBuilder
+    private func moreLabel(hidden: Int, isCounted: Bool) -> some View {
+        if isCounted {
+            Text("[ + \(hidden) more ]")
+        } else {
+            HStack(spacing: 0) {
+                Text("[ + ")
+                AsciiSpinner()
+                Text(" more ]")
+            }
         }
     }
 
