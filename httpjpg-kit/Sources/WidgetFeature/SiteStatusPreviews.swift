@@ -5,7 +5,7 @@ import WidgetKit
 extension SiteStatusEntry {
     static let sample = SiteStatusEntry(
         date: Date(timeIntervalSince1970: 0),
-        discord: decodeSample(#"{"status": "online", "activity": "Xcode — httpjpg-ios"}"#),
+        discord: decodeSample(#"{"status": "online", "activity": "Xcode — httpjpg-xcode"}"#),
         film: decodeSample(#"{"title": "Chungking Express", "year": "1994", "rating": 4.5, "liked": true}"#),
         record: decodeSample(
             #"{"title": "Endtroducing.....", "artist": "DJ Shadow", "year": "1996", "format": "Vinyl LP"}"#

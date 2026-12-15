@@ -50,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          path: httpjpg-ios
+          path: httpjpg-xcode
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -62,7 +62,7 @@ jobs:
           node-version: 26
 
       - run: node scripts/check-blok-registry.mjs --web-repo=../httpjpg
-        working-directory: httpjpg-ios
+        working-directory: httpjpg-xcode
 
   lint:
     name: SwiftLint

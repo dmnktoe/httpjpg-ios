@@ -1,10 +1,10 @@
 # Coding Agent Guidelines
 
-> Guide for AI coding agents working in `httpjpg-ios`. Mirror existing conventions; don't invent new patterns without a strong reason.
+> Guide for AI coding agents working in `httpjpg-xcode`. Mirror existing conventions; don't invent new patterns without a strong reason.
 
 ## What this is
 
-The native SwiftUI reader for the httpjpg.com portfolio. Content comes from the
+The native SwiftUI readers for the httpjpg.com portfolio: iPhone, iPad, Mac, Watch and TV. Content comes from the
 same Storyblok space the website reads. The website lives in a separate repo,
 [`dmnktoe/httpjpg`](https://github.com/dmnktoe/httpjpg) — a pnpm/Turbo monorepo.
 
