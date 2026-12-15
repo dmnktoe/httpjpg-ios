@@ -59,6 +59,7 @@ struct FooterWidgets: View {
         if let listens = model.listens, let track = listens.latest {
             lines.append(.listen(track, counts: listens.counts))
         }
+        if let track = model.spotify?.track { lines.append(.spotify(track)) }
         if let steam = model.steam, let line = steam.line {
             lines.append(.steam(steam, line))
         }
@@ -84,6 +85,7 @@ struct FooterWidgets: View {
         case .film(let film): LetterboxdLine(film: film)
         case .record(let record): DiscogsLine(record: record)
         case .listen(let track, let counts): ListenbrainzLine(track: track, counts: counts)
+        case .spotify(let track): SpotifyLine(track: track)
         case .steam(let steam, let line): SteamLine(steam: steam, line: line)
         case .youtube(let channel, let video): YoutubeLine(channel: channel, video: video)
         case .github(let avatar, let activity): GithubLine(avatar: avatar, activity: activity)
@@ -101,6 +103,7 @@ struct FooterWidgets: View {
             flags.isLetterboxdEnabled ? "letterboxd:" : nil,
             flags.isDiscogsEnabled ? "discogs:" : nil,
             flags.isListenbrainzEnabled ? "listenbrainz:" : nil,
+            flags.isSpotifyStatusEnabled ? "spotify:" : nil,
             flags.isSteamEnabled ? "steam:" : nil,
             flags.isYoutubeEnabled ? "youtube:" : nil,
             flags.isGithubEnabled ? "github:" : nil,
@@ -242,6 +245,34 @@ private struct ListenbrainzLine: View {
                 Text("·").opacity(Opacities.subtle)
                 Text(counts)
                     .opacity(Opacities.subtle)
+            }
+        }
+    }
+}
+
+private struct SpotifyLine: View {
+    let track: SpotifyStatus.Track
+
+    var body: some View {
+        FooterStatusLine(label: "spotify:") {
+            if let image = track.image.flatMap(UIImage.init(data:)) {
+                PixelThumb(image: image, clip: .rect(cornerRadius: Radii.sm))
+            } else {
+                Text("♪")
+            }
+            Text(track.title)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Text(track.artist)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .opacity(Opacities.muted)
+            if track.isPlaying {
+                Text("▶")
+                    .foregroundStyle(Palette.accent.s500)
+                    .accessibilityLabel("now playing")
+            } else {
+                Text("paused").opacity(Opacities.subtle)
             }
         }
     }
