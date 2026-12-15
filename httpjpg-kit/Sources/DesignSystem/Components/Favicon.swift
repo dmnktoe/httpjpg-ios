@@ -15,12 +15,7 @@ public extension EnvironmentValues {
 public struct Favicon: View {
     private static let side: CGFloat = 14
 
-    private static let spinnerFrames = ["|", "/", "-", "\\"]
-    private static let spinnerInterval: Duration = .milliseconds(120)
-
     private let url: URL?
-
-    @State private var frame = 0
 
     @Environment(\.faviconOrigin) private var origin
     @Environment(\.displayScale) private var displayScale
@@ -48,16 +43,9 @@ public struct Favicon: View {
     }
 
     private var spinner: some View {
-        Text(Self.spinnerFrames[frame % Self.spinnerFrames.count])
+        AsciiSpinner()
             .font(Typography.mono(Typography.Size.xs))
             .opacity(Opacities.subtle)
-            .task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: Self.spinnerInterval)
-                    guard !Task.isCancelled else { return }
-                    frame += 1
-                }
-            }
     }
 
     private static let unreserved = CharacterSet(

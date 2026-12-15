@@ -19,7 +19,7 @@ struct FooterWidgets: View {
                 moreButton(lineCount: sortedLines.count)
             } else {
                 ForEach(folded(pendingLabels), id: \.self) { placeholderLine(label: $0) }
-                moreButton(lineCount: pendingLabels.count)
+                moreButton(lineCount: pendingLabels.count, isCounted: false)
             }
         }
         .frame(maxWidth: .infinity)
@@ -35,11 +35,11 @@ struct FooterWidgets: View {
     }
 
     @ViewBuilder
-    private func moreButton(lineCount total: Int) -> some View {
+    private func moreButton(lineCount total: Int, isCounted: Bool = true) -> some View {
         let hidden = total - Self.collapsedLineCount
         if let onShowMore, hidden > 0 {
             Button(action: onShowMore) {
-                Text("[ + \(hidden) more ]")
+                moreLabel(hidden: hidden, isCounted: isCounted)
                     .font(Typography.mono(Typography.Size.xs))
                     .opacity(Opacities.subtle)
                     .frame(maxWidth: .infinity)
@@ -47,7 +47,20 @@ struct FooterWidgets: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, PageLayout.gutter)
-            .accessibilityLabel("Show all \(total) status lines")
+            .accessibilityLabel(isCounted ? "Show all \(total) status lines" : "Show all status lines")
+        }
+    }
+
+    @ViewBuilder
+    private func moreLabel(hidden: Int, isCounted: Bool) -> some View {
+        if isCounted {
+            Text("[ + \(hidden) more ]")
+        } else {
+            HStack(spacing: 0) {
+                Text("[ + ")
+                AsciiSpinner()
+                Text(" more ]")
+            }
         }
     }
 
@@ -570,6 +583,5 @@ private struct FooterStatusLine<Content: View>: View {
 }
 
 private enum FooterLineMetrics {
-    // The Letterboxd poster is the tallest thumb, and every line takes its height so the spacing stays even.
     static let height: CGFloat = Spacing.s3 * 1.5
 }
