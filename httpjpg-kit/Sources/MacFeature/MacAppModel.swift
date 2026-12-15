@@ -172,16 +172,18 @@ final class MacAppModel {
     }
 
     static func filter(_ items: [WorkItem], by query: String) -> [WorkItem] {
-        let words = query
-            .lowercased()
+        let words = fold(query)
             .split(whereSeparator: \.isWhitespace)
             .map(String.init)
         guard !words.isEmpty else { return items }
         return items.filter { item in
-            let haystack = ([item.title, item.summary] + item.tags + item.tagValues)
-                .joined(separator: " ")
-                .lowercased()
+            let haystack = fold(([item.title, item.summary] + item.tags + item.tagValues).joined(separator: " "))
             return words.allSatisfy { haystack.contains($0) }
         }
+    }
+
+    /// "cafe" finds "Café": case and accents never decide a match.
+    private static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
     }
 }

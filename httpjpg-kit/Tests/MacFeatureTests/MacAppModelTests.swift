@@ -24,7 +24,7 @@ final class MacAppModelTests: XCTestCase {
         await model.load()
         let title = try! XCTUnwrap(model.items.first?.title)
 
-        model.query = "  \(title.uppercased())  "
+        model.query = "  \(title)  "
 
         XCTAssertTrue(model.filteredItems.contains { $0.title == title })
         XCTAssertLessThanOrEqual(model.filteredItems.count, model.items.count)
@@ -32,6 +32,17 @@ final class MacAppModelTests: XCTestCase {
         model.query = "zzz-no-such-work"
         XCTAssertTrue(model.filteredItems.isEmpty)
         XCTAssertTrue(model.groups.isEmpty)
+    }
+
+    func testTheSearchIgnoresCaseAndAccents() {
+        let item = WorkItem(
+            id: "1", slug: "cafe", fullSlug: "work/cafe", title: "Café Noir",
+            thumbnailURL: nil, imageFilenames: [], isDraft: false, isExternal: false,
+            externalURL: nil, date: nil
+        )
+
+        XCTAssertEqual(MacAppModel.filter([item], by: "CAFE noir").count, 1)
+        XCTAssertTrue(MacAppModel.filter([item], by: "cafe blanc").isEmpty)
     }
 
     func testStepping() async {
