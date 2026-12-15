@@ -3,8 +3,6 @@ import SwiftUI
 import Tokens
 import UIKit
 
-// The cover as a sleeve, and the record behind it: it slides out while the track plays and turns at
-// 33⅓ rpm with the playhead, so a pause stops it and a seek spins it.
 struct PlayerRecord: View {
     let artwork: UIImage?
     let position: TimeInterval
@@ -14,7 +12,6 @@ struct PlayerRecord: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageTheme) private var theme
 
-    // How far the record shows past the sleeve's edge, as a share of the sleeve: a sliver at rest.
     private static let playingReveal: CGFloat = 0.32
 
     private static let restingReveal: CGFloat = 0.08

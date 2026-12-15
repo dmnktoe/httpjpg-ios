@@ -3,8 +3,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-// A line of the index: its number, the title, and an arrow for work that lives elsewhere. The open
-// project trades its number for a pointer in the link colour.
 struct SidebarProjectRow: View {
     let item: WorkItem
     let number: Int

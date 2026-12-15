@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-// Shows a still taken by `WindowSnapshotSource`, sized to wherever SwiftUI places it.
 struct WindowSnapshotView: UIViewRepresentable {
     let snapshot: UIView
 

@@ -50,8 +50,6 @@ struct PlayerScreen: View {
         .presentationDragIndicator(.visible)
     }
 
-    // The cover itself, blown up and blurred behind everything: the sheet takes on the record's colours
-    // the way the web widget glows in them.
     @ViewBuilder
     private var backdrop: some View {
         if let artwork = player.artwork {

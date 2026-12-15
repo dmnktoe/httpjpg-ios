@@ -4,8 +4,6 @@ import SwiftUI
 import Tokens
 import UIKit
 
-// Above the tab bar while it stands it has room for the whole deck; beside the minimised bar it keeps
-// only the record, the title and play / pause.
 @available(iOS 26.1, *)
 struct NowPlayingAccessory: View {
     let player: AudioPlayerModel

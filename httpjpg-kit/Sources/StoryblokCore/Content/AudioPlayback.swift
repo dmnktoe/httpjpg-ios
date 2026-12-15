@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// What the app's player holds, for a blok that offers a track: the blok that offers the playing one
-/// shows pause, and a tap pauses it instead of starting it over.
 public struct AudioPlayback: Equatable, Sendable {
     public var trackID: String?
     public var isPlaying: Bool

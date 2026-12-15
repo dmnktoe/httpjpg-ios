@@ -2,7 +2,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// The feed's posts, newest first; the list asks for the next page as its end comes into view.
 struct MacFeedList: View {
     @Environment(MacAppModel.self) private var model
 

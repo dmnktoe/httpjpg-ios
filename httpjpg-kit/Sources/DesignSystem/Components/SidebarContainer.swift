@@ -29,7 +29,6 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
     @State private var snapshot: UIView?
     @State private var snapshotOpacity = 1.0
 
-    // Follows `isOpen` inside the drawer's animation, so the still can go once the page is back.
     @State private var isPresented = false
 
     @Environment(\.viewportWidth) private var viewportWidth
@@ -125,7 +124,6 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
             .ignoresSafeArea()
     }
 
-    // Stands where the pushed page is drawn and takes its taps and drags while the menu is open.
     private var pageCatcher: some View {
         Color.clear
             .contentShape(Rectangle())
@@ -221,15 +219,12 @@ public struct SidebarContainer<Sidebar: View, Content: View>: View {
         }
     }
 
-    // Taken from the frame on screen, before the menu shows: the page as it stands, closed.
     private func capture() {
         guard snapshot == nil, let still = snapshotSource.snapshot() else { return }
         snapshotOpacity = 1
         snapshot = still
     }
 
-    // Back in place, the still fades into the live page: the same picture, or the page a tap in the
-    // menu opened meanwhile.
     private func release() {
         withAnimation(Motion.stateChange) {
             snapshotOpacity = 0

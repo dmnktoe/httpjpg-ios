@@ -2,7 +2,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// The works of one nav list, newest year first, as the website's work nav lists them.
 struct MacWorkList: View {
     @Environment(MacAppModel.self) private var model
 
@@ -54,7 +53,6 @@ struct MacWorkList: View {
         }
     }
 
-    /// Numbered like the iPhone's index (`01`), counted over the whole list, not the year.
     private func number(of item: WorkItem) -> Int {
         (model.items.firstIndex { $0.id == item.id } ?? 0) + 1
     }

@@ -3,9 +3,6 @@ import SwiftUI
 import Tokens
 import UIKit
 
-// A black record with the cover as its label, turning with the playhead. The grooves are circles and
-// look the same at every angle, so it is the label and the sheen above it that make the turn read; the
-// sheen stays put, like light on a real record.
 struct Vinyl: View {
     let artwork: UIImage?
     let position: TimeInterval

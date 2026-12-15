@@ -2,7 +2,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// A Storyblok picture asked for at the width it is drawn at, on this display's scale.
 struct MacImage: View {
     let filename: String?
     let targetWidth: CGFloat

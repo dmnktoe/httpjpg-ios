@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The reader's menu bar: a View menu for the three lists, a Go menu to step through them.
 public struct MacCommands: Commands {
     @FocusedValue(\.macModel) private var model
 

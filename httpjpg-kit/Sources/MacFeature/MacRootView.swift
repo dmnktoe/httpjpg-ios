@@ -3,7 +3,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// The Mac reader's window: the lists in a sidebar, the chosen one in the middle, the work or post on the right.
 public struct MacRootView: View {
     @State private var model: MacAppModel
 

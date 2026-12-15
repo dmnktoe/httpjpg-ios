@@ -139,7 +139,6 @@ struct FeedScreen: View {
                 }
                 .hiddenScrollEdges(.top)
                 .refreshable { await model.load(force: true) }
-                // Opening the device again lands on the post the stage showed, not back at the top.
                 .onAppear {
                     guard let post = unfoldsTo else { return }
                     unfoldsTo = nil

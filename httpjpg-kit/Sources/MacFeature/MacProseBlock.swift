@@ -1,6 +1,5 @@
 import StoryblokCore
 
-/// A work's rich text cut into the paragraphs and headings the Mac reader sets as plain text.
 struct MacProseBlock: Equatable {
     let text: String
     let isHeading: Bool

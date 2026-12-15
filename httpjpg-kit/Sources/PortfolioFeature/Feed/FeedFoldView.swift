@@ -41,8 +41,6 @@ struct FeedFoldView: View {
         .task { Telemetry.signal("feed.fold.shown") }
     }
 
-    // Folded like a laptop the upper half stands up: it shows the post like a picture frame, and the
-    // half lying flat becomes the deck that drives it.
     private func laptop(size: CGSize) -> some View {
         VStack(spacing: 0) {
             stage(width: size.width, height: fold.minY)
@@ -54,7 +52,6 @@ struct FeedFoldView: View {
         }
     }
 
-    // Folded like a book the halves face each other: the posts on one page, the chosen post on the other.
     private func book(size: CGSize) -> some View {
         let pageWidth = size.width - fold.maxX
         return HStack(spacing: 0) {
@@ -168,7 +165,6 @@ struct FeedFoldView: View {
         .padding(.horizontal, PageLayout.gutter)
     }
 
-    // The grid page opens with the feed's own header, as the list does when the device lies flat.
     private var grid: some View {
         ScrollView {
             VStack(spacing: Spacing.s6) {

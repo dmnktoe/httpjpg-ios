@@ -2,7 +2,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// One work as a reading page: the lead picture, the title in the site's headline face, the text, then every still.
 struct MacWorkDetail: View {
     let item: WorkItem
 
@@ -146,7 +145,7 @@ struct MacWorkDetail: View {
             }
     }
 
-    /// Clips play on the website: the Mac reader has no player of its own.
+    // Clips play on the website: the Mac reader has no player of its own.
     private func clipTile(_ clip: WorkMedia) -> some View {
         Button {
             if let pageURL { openURL(pageURL) }

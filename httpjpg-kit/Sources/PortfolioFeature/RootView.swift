@@ -117,7 +117,6 @@ public struct RootView: View {
             ForEach(AppModel.Tab.allCases) { tab in
                 screen(for: tab)
                     .background(theme.background)
-                    // The tab bar wears the open project's accent; the screens keep the default tint.
                     .tint(nil as Color?)
                     .floatingMiniPlayer(player)
                     .tabItem {
@@ -170,8 +169,6 @@ public struct RootView: View {
         UIDevice.current.userInterfaceIdiom == .pad && width >= dockedIndexMinimumWidth
     }
 
-    // With a hardware keyboard: ⌘1–3 for the tabs, ⌘K for search as on the web, ⌃⌘S for the index. The
-    // buttons only carry the shortcuts; holding ⌘ lists them under these titles.
     private var keyboardShortcuts: some View {
         Group {
             ForEach(Array(AppModel.Tab.allCases.enumerated()), id: \.element) { index, tab in

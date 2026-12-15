@@ -66,7 +66,6 @@ final class MacAppModel {
         return posts.first { $0.id == selectedPostID }
     }
 
-    /// The page the window shows, on the website: what ⌘⇧O opens and the share button hands on.
     var webURL: URL? {
         switch section {
         case .projects, .websites:
@@ -151,7 +150,6 @@ final class MacAppModel {
         }
     }
 
-    /// Steps through the list the window shows, as the arrow keys would, from the menu bar.
     func step(by offset: Int) {
         if section == .feed {
             selectedPostID = Self.neighbour(of: selectedPostID, in: posts.map(\.id), by: offset)
@@ -182,7 +180,6 @@ final class MacAppModel {
         }
     }
 
-    /// "cafe" finds "Café": case and accents never decide a match.
     private static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
     }

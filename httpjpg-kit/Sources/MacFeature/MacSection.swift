@@ -1,6 +1,5 @@
 import StoryblokCore
 
-/// The sidebar's sources: the two work lists of the site's nav, and the feed.
 enum MacSection: String, CaseIterable, Identifiable, Hashable {
     case projects
     case websites
@@ -16,7 +15,6 @@ enum MacSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The same ASCII glyphs the iPhone's tab bar wears, so the readers look related.
     var glyph: String {
         switch self {
         case .projects: "ꗃ"

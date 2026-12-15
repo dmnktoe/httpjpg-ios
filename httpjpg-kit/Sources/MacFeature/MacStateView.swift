@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// What a list shows instead of rows: loading, a failure with a retry, or nothing found.
 struct MacStateView: View {
     enum Kind {
         case loading

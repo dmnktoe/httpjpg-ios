@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Turns its content like a record at 33⅓ rpm with the playhead, so a pause stops it and a seek spins it.
 struct RecordTurn<Content: View>: View {
     let position: TimeInterval
     let isPlaying: Bool

@@ -2,8 +2,7 @@ import SwiftUI
 import Tokens
 import UIKit
 
-/// The most vibrant colour of a cover, as the web's now-playing widget glows in: an average would turn
-/// most covers grey.
+// The most vibrant colour, not the average: an average would turn most covers grey.
 public struct ArtworkColor: Equatable, Sendable {
     public let fill: Color
     public let onFill: Color
@@ -17,7 +16,6 @@ public struct ArtworkColor: Equatable, Sendable {
         onFill = prefersLight ? Palette.white : Palette.black
     }
 
-    /// Nil for a cover without a colour worth glowing in: greys, near-black, near-white.
     public static func vibrant(in image: UIImage) -> ArtworkColor? {
         guard let pixels = samples(of: image) else { return nil }
 

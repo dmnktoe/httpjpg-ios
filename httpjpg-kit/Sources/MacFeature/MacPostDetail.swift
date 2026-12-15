@@ -2,7 +2,6 @@ import StoryblokCore
 import SwiftUI
 import Tokens
 
-/// One post: its pictures one under the other in the post's frame, then the track and the caption.
 struct MacPostDetail: View {
     let post: FeedPost
 
@@ -40,7 +39,6 @@ struct MacPostDetail: View {
         }
     }
 
-    /// `cover` fills the post's frame, `contain` shows the whole picture on the page colour: the device cropped it already.
     @ViewBuilder
     private func frame(_ image: PostImageBlok) -> some View {
         if image.videoURL != nil {
