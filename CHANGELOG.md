@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0](https://github.com/dmnktoe/httpjpg-xcode/compare/v1.10.0...v1.11.0) (2026-12-15)
+
+
+### Added
+
+* adapt to iPhone Duo, add an iPad layout and a Mac reader ([#168](https://github.com/dmnktoe/httpjpg-xcode/issues/168)) ([b1f2705](https://github.com/dmnktoe/httpjpg-xcode/commit/b1f270528899712a2005578dc46c1f991a05cb1e))
+* **status:** show the spotify line the site now serves ([#178](https://github.com/dmnktoe/httpjpg-xcode/issues/178)) ([6bf6967](https://github.com/dmnktoe/httpjpg-xcode/commit/6bf69670c8f2ad03ba7d0ea6cf7916580ba84557))
+
+
+### Fixed
+
+* **status:** count the folded status lines only once they have loaded ([#180](https://github.com/dmnktoe/httpjpg-xcode/issues/180)) ([a10a876](https://github.com/dmnktoe/httpjpg-xcode/commit/a10a87629b309510fcc4c3b4a5a873756087338a))
+* **status:** size the status sheet to its readout so it does not scroll ([#179](https://github.com/dmnktoe/httpjpg-xcode/issues/179)) ([58757ec](https://github.com/dmnktoe/httpjpg-xcode/commit/58757ecf9f0f332e1e1b4ba840610a41322ba19e))
+
+
+### Dependencies
+
+* update dependency telemetrydeck/swiftsdk to from: "2.14.3" ([#176](https://github.com/dmnktoe/httpjpg-xcode/issues/176)) ([73c212f](https://github.com/dmnktoe/httpjpg-xcode/commit/73c212f50c8d00453be590f44e697e1823215c9b))
+
 ## [1.10.0](https://github.com/dmnktoe/httpjpg-ios/compare/v1.9.0...v1.10.0) (2026-12-11)
 
 
