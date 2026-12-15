@@ -74,7 +74,6 @@ struct AskSearchHost: View {
         .pageTheme(theme)
         .presentationDetents([.medium, .large], selection: $detent)
         .presentationDragIndicator(.visible)
-        // An answer needs the room: lift the sheet as soon as the assistant starts.
         .onChange(of: model.status) { _, status in
             guard status == .answering else { return }
             detent = .large
@@ -87,7 +86,7 @@ struct AskSearchHost: View {
     private var queryBinding: Binding<String> {
         Binding(
             get: { model.query },
-            // The field also writes back on focus and submit; only a real edit resets the answer.
+            // The field also writes back on focus and submit, so only a real edit resets the answer.
             set: { next in
                 guard next != model.query else { return }
                 model.setQuery(next)
@@ -129,8 +128,7 @@ struct AskSearchHost: View {
     }
 }
 
-// Results scroll beneath the header: on iOS 26 through the sheet's scroll edge
-// effect, earlier behind a backing.
+// Results scroll beneath the header, through the sheet's scroll edge effect on iOS 26 and behind a backing before it.
 private struct HeaderBar<Header: View>: ViewModifier {
     @ViewBuilder let header: () -> Header
 

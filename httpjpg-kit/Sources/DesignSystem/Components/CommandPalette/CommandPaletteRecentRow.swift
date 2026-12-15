@@ -36,7 +36,7 @@ struct CommandPaletteRecentRow: View {
         .contextMenu {
             Button("Forget", systemImage: "trash", role: .destructive, action: onForget)
         }
-        // Outside a List this is inert before iOS 27; there, swipeActionsContainer() on the parent wakes it up.
+        // Outside a List this is inert before iOS 27, where `swipeActionsContainer()` on the parent wakes it up.
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("Forget", systemImage: "trash", role: .destructive, action: onForget)
         }

@@ -1,7 +1,6 @@
 import SwiftUI
 import Tokens
 
-/// The mono glyph says where the query came from: suggestion, history, source or ask.
 struct CommandPaletteChip: View {
     enum Tone {
         case plain
@@ -15,7 +14,6 @@ struct CommandPaletteChip: View {
 
     @Environment(\.pageTheme) private var theme
 
-    // A remembered question can be a whole sentence; capped so one chip cannot push a flow row off the sheet.
     private static let maxWidth: CGFloat = 280
 
     init(glyph: String, title: String, tone: Tone = .plain, action: @escaping () -> Void) {

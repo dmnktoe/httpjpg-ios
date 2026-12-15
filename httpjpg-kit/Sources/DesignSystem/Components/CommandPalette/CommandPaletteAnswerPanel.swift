@@ -14,13 +14,11 @@ struct CommandPaletteAnswerPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isGlowing = true
 
-    // The beam lingers after the last token so a finished answer still reads as fresh.
     private static let glowLinger: Duration = .milliseconds(1600)
     private static let cursorBlink: TimeInterval = 0.5
-    // The site assistant's inline citations: `[n]` or `[n, m]`.
     private static let citation = #/\[\d+(?:\s*,\s*\d+)*\]/#
 
-    // Inline `[n]` become links on this private scheme; the panel's openURL handler turns them into a source tap.
+    // Inline `[n]` become links on this private scheme, which the panel's `openURL` handler turns into a source tap.
     private static let citationScheme = "httpjpg-citation"
 
     static func citationURL(_ number: Int) -> URL? {
@@ -40,7 +38,7 @@ struct CommandPaletteAnswerPanel: View {
         var id: Int { number }
     }
 
-    /// Keeps the server's numbering so a chip matches its inline `[n]`; context the answer never cites is dropped.
+    // The server's numbering is kept, so a chip matches its inline `[n]`.
     static func citedSources(in answer: String, from sources: [CommandPaletteSource]) -> [CitedSource] {
         var cited = Set<Int>()
         for match in answer.matches(of: citation) {

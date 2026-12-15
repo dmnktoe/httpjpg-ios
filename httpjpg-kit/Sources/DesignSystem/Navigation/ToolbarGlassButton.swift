@@ -32,9 +32,7 @@ private struct ToolbarGlassButton: ViewModifier {
     }
 }
 
-// Prominent glass picks its glyph colour from the tint and colour scheme, beating the
-// button's foregroundStyle, and a frame late on a dark/light push. Colouring the label
-// inside the style wins and keeps the glyph on Palette.onNamed.
+// Prominent glass picks the glyph colour from tint and scheme over `foregroundStyle`, a frame late on a push, so the label is coloured inside the style.
 @available(iOS 26.0, *)
 private struct GlyphPinnedGlassProminentButtonStyle: PrimitiveButtonStyle {
     let glyph: Color

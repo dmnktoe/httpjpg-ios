@@ -139,7 +139,7 @@ public indirect enum RichTextNode: Decodable {
         }
     }
 
-    // A cleared Storyblok rich-text field still contains a document with one blank paragraph.
+    // A cleared Storyblok rich-text field still holds a document with one blank paragraph.
     public var hasContent: Bool {
         switch self {
         case .text(let value, _):
@@ -166,7 +166,7 @@ public enum RichTextAlignment: String, Sendable {
     case right
     case justify
 
-    // The editor also emits values such as start; treating them as unset matches the web renderer.
+    // The editor also emits values such as `start`, and the web renderer treats them as unset too.
     public init?(cmsValue: String?) {
         guard let cmsValue else { return nil }
         self.init(rawValue: cmsValue)

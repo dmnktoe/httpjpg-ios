@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 public actor FeedPublishAPI {
-    /// A Storyblok form POST, or for a video a PUT into the site's bucket (Storyblok wants a card).
+    // Storyblok stores videos only with a credit card, so a video goes up as a PUT into the site's bucket instead of a form POST.
     public struct SignedUpload: Decodable, Equatable, Sendable {
         public let id: Int?
         public let uploadURL: URL
@@ -181,19 +181,23 @@ public actor FeedPublishAPI {
     }
 
     static func error(status: Int, body: Data) -> FeedPublishError {
-        switch status {
-        case 401, 403:
+        let refusal = try? JSONDecoder().decode(ErrorBody.self, from: body)
+        let message = refusal?.message.flatMap { $0.isEmpty ? nil : $0 }
+        switch refusal?.error.flatMap(SiteErrorCode.init(rawValue:)) {
+        case .unauthorized, .forbidden:
             return .unauthorized
-        case 503:
+        case .notConfigured:
             return .notConfigured
+        case .upstreamUnauthorized:
+            return .upstreamUnauthorized
         default:
-            let message = (try? JSONDecoder().decode(ErrorBody.self, from: body))?.message
-            if let message, !message.isEmpty { return .rejected(message) }
+            if let message { return .rejected(message) }
             return .http(status: status)
         }
     }
 
     private struct ErrorBody: Decodable {
+        let error: String?
         let message: String?
     }
 

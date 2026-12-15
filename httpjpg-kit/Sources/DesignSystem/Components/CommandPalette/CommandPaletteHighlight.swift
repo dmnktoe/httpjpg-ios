@@ -2,7 +2,7 @@ import SwiftUI
 import Tokens
 
 public enum CommandPaletteHighlight {
-    // Filler words would smear the marker across every row; spelled folded (ASCII), like the terms are.
+    // The filler words are spelled folded (ASCII) like the terms, or they would not match.
     private static let stopWords: Set<String> = [
         "the", "and", "for", "with", "about", "what", "who", "how", "why", "when", "where", "which",
         "this", "that", "from", "into", "are", "was", "does",
@@ -17,10 +17,9 @@ public enum CommandPaletteHighlight {
             .filter { $0.count >= 3 && !stopWords.contains($0) && seen.insert($0).inserted }
     }
 
-    // Shorter terms only mark whole words, as the server ranks: a prefix "app" would light up "appearance".
+    // Shorter terms only mark whole words, as the server ranks them.
     private static let minPrefixLength = 4
 
-    /// Only hits that start a word: "app" inside "happened" marks a row the reader can't connect to the query.
     public static func ranges(of terms: [String], in text: String) -> [Range<String.Index>] {
         var found: [Range<String.Index>] = []
         for term in terms where !term.isEmpty {
@@ -60,7 +59,6 @@ public enum CommandPaletteHighlight {
         return result
     }
 
-    /// Cuts a long excerpt so the first marked word is in view: the row then shows *why* it matched.
     public static func snippet(_ text: String, terms: [String], lead: Int = 24) -> String {
         let collapsed = text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         guard let first = ranges(of: terms, in: collapsed).first,
@@ -74,7 +72,6 @@ public enum CommandPaletteHighlight {
         return "…" + String(collapsed[start...])
     }
 
-    /// Dimmer on dark glass so the marked text stays legible.
     public static func marker(for theme: PageTheme) -> Color {
         theme.isDark
             ? Palette.accent.s500.opacity(Opacities.dimmed)

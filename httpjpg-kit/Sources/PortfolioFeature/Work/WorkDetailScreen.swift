@@ -9,8 +9,7 @@ private struct WorkDetailLoadID: Hashable {
     let token: Int
 }
 
-/// Work pages are long reads: on iOS 27 the orbs slide away while scrolling down and return on the way up.
-/// The API exists only in the iOS 27 SDK, so Xcode 26 (Swift 6.3) compiles this to a no-op.
+// The API exists only in the iOS 27 SDK, so Xcode 26 compiles this to a no-op.
 private struct ReadingToolbarMinimize: ViewModifier {
     func body(content: Content) -> some View {
         #if compiler(>=6.4)

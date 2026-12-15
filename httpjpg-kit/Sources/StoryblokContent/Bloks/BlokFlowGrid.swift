@@ -11,7 +11,7 @@ extension View {
     }
 }
 
-/// Row-major CSS grid with spans; a cell gets its row's height so `alignSelf` has room to act.
+// A cell takes its row's height, so `alignSelf` has room to act as it does in a CSS grid.
 struct BlokFlowGrid: Layout {
     var blok: GridBlok
     var viewportWidth: CGFloat

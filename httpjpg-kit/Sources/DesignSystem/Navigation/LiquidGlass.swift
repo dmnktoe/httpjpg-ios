@@ -24,7 +24,7 @@ public extension View {
     }
 
     @ViewBuilder
-    // A distinct label avoids overload ambiguity with liquidGlassID(_:in:).
+    // A distinct label avoids overload ambiguity with `liquidGlassID(_:in:)`.
     func liquidGlassID(ifPresent id: AnyHashable?, in namespace: Namespace.ID?) -> some View {
         if let id, let namespace {
             liquidGlassID(id, in: namespace)

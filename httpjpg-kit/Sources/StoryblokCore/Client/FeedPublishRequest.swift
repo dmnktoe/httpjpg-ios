@@ -1,7 +1,6 @@
 import Foundation
 
 public struct FeedPublishRequest: Encodable, Equatable, Sendable {
-    /// Named by a Storyblok `assetId` or, for a bucket video, its `url`.
     public struct Image: Encodable, Equatable, Sendable {
         public var assetId: Int?
         public var url: URL?
@@ -20,7 +19,6 @@ public struct FeedPublishRequest: Encodable, Equatable, Sendable {
             self.alt = alt
         }
 
-        /// nil when the upload answer named neither.
         public init?(upload: FeedPublishAPI.SignedUpload, fit: PostImageBlok.Fit, alt: String? = nil) {
             if upload.isBucketUpload, let url = upload.url {
                 self.init(url: url, fit: fit, alt: alt)

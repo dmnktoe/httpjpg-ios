@@ -62,7 +62,6 @@ struct CommandPaletteResultRow: View {
         return CommandPaletteHighlight.snippet(excerpt, terms: terms)
     }
 
-    // An eyebrow like the site's; a boxed tag beside wrapping text floated.
     private var kindEyebrow: some View {
         Text(hit.kindLabel.lowercased())
             .font(Typography.mono(Typography.Size.xxs, weight: .semibold))

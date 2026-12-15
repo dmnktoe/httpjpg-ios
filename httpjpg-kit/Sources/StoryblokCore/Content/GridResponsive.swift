@@ -24,7 +24,7 @@ public enum GridResponsive {
     public static func parseColumnCount(_ raw: String?, layoutWidth: CGFloat, columnGap: CGFloat) -> Int {
         guard let raw, !raw.isEmpty else { return 1 }
         if raw == "auto" {
-            // `repeat(auto-fit, minmax(200px, 1fr))`: as many 200pt tracks as fit, gaps included.
+            // This mirrors `repeat(auto-fit, minmax(200px, 1fr))`: as many 200pt tracks as fit, gaps included.
             let fitted = Int(((layoutWidth + columnGap) / (autoColumnMinWidth + columnGap)).rounded(.down))
             return max(fitted, 1)
         }
@@ -59,8 +59,7 @@ public enum GridResponsive {
         hiddenMd: Bool,
         hiddenLg: Bool
     ) -> Bool {
-        // Each breakpoint's flag stands alone: the web pairs every `display: none`
-        // with a `display: block` at the next breakpoint up.
+        // Each breakpoint's flag stands alone, because the web pairs every `display: none` with a `display: block` at the next breakpoint up.
         if viewportWidth >= ResponsiveWidth.desktopBreakpoint { return hiddenLg }
         if viewportWidth >= ResponsiveWidth.tabletBreakpoint { return hiddenMd }
         return hiddenBase

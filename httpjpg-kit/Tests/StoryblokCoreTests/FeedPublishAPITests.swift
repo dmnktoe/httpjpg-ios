@@ -36,8 +36,14 @@ final class FeedPublishAPITests: XCTestCase {
     }
 
     func testRefusalsMapToWhatTheComposerShows() {
-        XCTAssertEqual(FeedPublishAPI.error(status: 401, body: Data()), .unauthorized)
-        XCTAssertEqual(FeedPublishAPI.error(status: 503, body: Data()), .notConfigured)
+        XCTAssertEqual(
+            FeedPublishAPI.error(status: 401, body: Data(#"{"error":"unauthorized"}"#.utf8)),
+            .unauthorized
+        )
+        XCTAssertEqual(
+            FeedPublishAPI.error(status: 503, body: Data(#"{"error":"not_configured","message":"x"}"#.utf8)),
+            .notConfigured
+        )
         XCTAssertEqual(
             FeedPublishAPI.error(
                 status: 400,
@@ -46,6 +52,20 @@ final class FeedPublishAPITests: XCTestCase {
             .rejected("format must be one of 1/1, 4/5, original")
         )
         XCTAssertEqual(FeedPublishAPI.error(status: 502, body: Data("nope".utf8)), .http(status: 502))
+    }
+
+    func testARefusedStoryblokTokenIsNotTheUsersToken() {
+        let body = Data(#"{"error":"upstream_unauthorized","message":"replace STORYBLOK_MANAGEMENT_TOKEN"}"#.utf8)
+
+        XCTAssertEqual(FeedPublishAPI.error(status: 502, body: body), .upstreamUnauthorized)
+    }
+
+    func testTheCodeDecidesNotTheStatus() {
+        XCTAssertEqual(FeedPublishAPI.error(status: 503, body: Data("Service Unavailable".utf8)), .http(status: 503))
+        XCTAssertEqual(
+            FeedPublishAPI.error(status: 502, body: Data(#"{"error":"something_new","message":"later"}"#.utf8)),
+            .rejected("later")
+        )
     }
 
     func testAPhotoPostEncodesAsTheSiteExpects() throws {

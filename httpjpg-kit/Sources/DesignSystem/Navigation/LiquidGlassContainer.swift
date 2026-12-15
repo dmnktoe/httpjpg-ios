@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Glass cannot sample neighboring glass; overlapping surfaces need one shared container.
+// Glass cannot sample neighbouring glass, so overlapping surfaces need one shared container.
 public struct LiquidGlassContainer<Content: View>: View {
     private let spacing: CGFloat?
     private let content: Content

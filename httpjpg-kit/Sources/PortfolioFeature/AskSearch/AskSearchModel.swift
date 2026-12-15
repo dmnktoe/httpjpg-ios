@@ -12,7 +12,6 @@ final class AskSearchModel {
     var query = ""
     private(set) var results: [CommandPaletteHit] = []
     private(set) var suggestions: [String] = []
-    /// What the server ranked on, so the marker matches the results it belongs to.
     private(set) var terms: [String] = []
     private(set) var answer = ""
     private(set) var sources: [CommandPaletteSource] = []
@@ -81,7 +80,6 @@ final class AskSearchModel {
         setQuery(value)
     }
 
-    /// Called once a query led somewhere (a tap or an ask): only those are offered back.
     func rememberQuery() {
         recentQueries = recents.remember(query)
     }
@@ -166,7 +164,7 @@ final class AskSearchModel {
                 errorMessage = "Ask is not available on this deployment."
                 Telemetry.signal("ask.error", parameters: ["reason": "unavailable"])
             } catch {
-                // A cancelled stream surfaces as a URL error for an answer already replaced.
+                // A cancelled stream surfaces as a URL error for an answer that was already replaced.
                 guard !Task.isCancelled else { return }
                 status = .error
                 errorMessage = "The answer failed. Try the search results instead."

@@ -1,7 +1,7 @@
 import Foundation
 
 public enum GlyphDigits {
-    // These decorative lookalikes require the plain number in the accessibility label.
+    // These lookalikes are decoration, so the plain number has to stay in the accessibility label.
     private static let glyphs = ["⊘", "𝟙", "ϩ", "Ӡ", "५", "Ƽ", "Ϭ", "7", "𝟠", "९"]
 
     public static func format(_ value: Int) -> String {

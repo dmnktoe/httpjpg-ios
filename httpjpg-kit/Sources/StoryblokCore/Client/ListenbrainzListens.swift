@@ -26,7 +26,7 @@ public struct ListenbrainzListens: Decodable, Sendable {
 
     public let tracks: [Track]
     public let total: Int?
-    /// How often the latest track was played, as far as ListenBrainz's daily stats know.
+    // ListenBrainz's stats are daily, so this count lags behind the latest listens.
     public let playCount: Int?
 
     private enum CodingKeys: String, CodingKey {
@@ -47,7 +47,6 @@ public struct ListenbrainzListens: Decodable, Sendable {
         return CompactCount.format(total)
     }
 
-    /// `×12 · 48.2K`: the latest track's plays, then every listen.
     public var counts: String? {
         let plays = playCount.flatMap { $0 > 0 ? "×\($0)" : nil }
         let parts = [plays, compactTotal].compactMap { $0 }

@@ -76,7 +76,7 @@ public struct SearchFeatured: Decodable, Hashable, Sendable {
 public struct SearchResponse: Decodable, Sendable {
     public let results: [SearchHit]
     public let suggestions: [String]
-    /// The words the server ranked on; empty from older deployments that omit it.
+    // Older deployments omit the terms, so they decode as empty.
     public let terms: [String]
 
     private enum CodingKeys: String, CodingKey {
@@ -148,7 +148,6 @@ public enum AskStreamEvent: Sendable, Equatable {
     case sources([AskSource])
     case delta(String)
     case action(AskNavigateAction)
-    /// `retryAfter`: seconds a busy model asked to wait, when known.
     case error(String, retryAfter: Int? = nil)
 
     public static func parse(_ line: String) -> AskStreamEvent? {
@@ -191,7 +190,6 @@ public enum SiteAPIError: Error, Equatable, Sendable {
     case badURL
     case http(status: Int)
     case askUnavailable
-    /// The site's rate limiter; `retryAfter` is its `Retry-After` in seconds.
     case rateLimited(retryAfter: Int?)
     case transport(String)
 }
